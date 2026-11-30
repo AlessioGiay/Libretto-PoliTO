@@ -1154,9 +1154,6 @@
 
                     <div>
                         <input type="range" id="sim-grade-slider" class="slider-dark-track" min="18" max="31" value="27">
-                        <div class="meta-row" style="font-size:10px;margin-top:6px">
-                            <span>18</span><span>21</span><span>24</span><span>27</span><span>30</span><span>30L</span>
-                        </div>
                     </div>
 
                     <div class="sim-result-box">
@@ -1277,25 +1274,18 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="exam-grade">Voto / Esito</label>
-                    <select id="exam-grade" class="form-control">
-                        <option value="30L">30 e Lode</option>
-                        <option value="30">30</option>
-                        <option value="29">29</option>
-                        <option value="28" selected>28</option>
-                        <option value="27">27</option>
-                        <option value="26">26</option>
-                        <option value="25">25</option>
-                        <option value="24">24</option>
-                        <option value="23">23</option>
-                        <option value="22">22</option>
-                        <option value="21">21</option>
-                        <option value="20">20</option>
-                        <option value="19">19</option>
-                        <option value="18">18</option>
-                        <option value="IDONEO">Idoneità (solo CFU, non fa media)</option>
-                    </select>
+                <label class="checkbox-row">
+                    <span>Idoneità (solo CFU, non fa media)</span>
+                    <input type="checkbox" id="exam-idoneo">
+                </label>
+
+                <div id="exam-grade-group" class="form-group" style="gap:10px">
+                    <label class="form-label" for="exam-grade-slider">Voto</label>
+                    <div class="form-control" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px">
+                        <strong id="exam-grade-label" style="font-size:20px;font-weight:900">28</strong>
+                        <span id="exam-grade-dot" style="width:14px;height:14px;border-radius:50%;background:#84cc16"></span>
+                    </div>
+                    <input type="range" id="exam-grade-slider" class="slider-dark-track" min="18" max="31" value="28">
                 </div>
 
                 <div class="grid-2" style="margin-top:6px">
@@ -1903,6 +1893,17 @@
             }
 
             // 7. AZIONI CRUD & DATI DEMO
+            function updateExamGradeUI() {
+                const isIdoneo = document.getElementById('exam-idoneo').checked;
+                document.getElementById('exam-grade-group').classList.toggle('hidden', isIdoneo);
+                if (!isIdoneo) {
+                    const rawVal = parseInt(document.getElementById('exam-grade-slider').value, 10) || 28;
+                    const gradeStr = rawVal === 31 ? '30L' : String(rawVal);
+                    document.getElementById('exam-grade-label').textContent = gradeStr;
+                    document.getElementById('exam-grade-dot').style.background = getGradeColor(gradeStr);
+                }
+            }
+
             function openExamModal(exam = null, fromAppeal = null) {
                 document.getElementById('modal-exam-title').textContent = exam
                     ? 'Modifica Esame'
@@ -1912,7 +1913,13 @@
                 document.getElementById('exam-name').value = exam ? exam.name : (fromAppeal ? fromAppeal.name : '');
                 document.getElementById('exam-cfu').value = exam ? exam.cfu : (fromAppeal ? fromAppeal.cfu : 6);
                 document.getElementById('exam-date').value = exam ? exam.date : (fromAppeal ? fromAppeal.date : todayISO());
-                document.getElementById('exam-grade').value = exam ? exam.grade : '28';
+
+                const isIdoneo = exam ? exam.grade === 'IDONEO' : false;
+                document.getElementById('exam-idoneo').checked = isIdoneo;
+                const sliderVal = (!exam || isIdoneo) ? 28 : (exam.grade === '30L' ? 31 : (parseInt(exam.grade, 10) || 28));
+                document.getElementById('exam-grade-slider').value = sliderVal;
+                updateExamGradeUI();
+
                 openModal('modal-exam');
             }
 
@@ -2050,6 +2057,9 @@
             });
 
             // Salvataggio Form Esame
+            document.getElementById('exam-idoneo').addEventListener('change', updateExamGradeUI);
+            document.getElementById('exam-grade-slider').addEventListener('input', updateExamGradeUI);
+
             document.getElementById('form-exam').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const id = document.getElementById('exam-id').value;
@@ -2057,7 +2067,9 @@
                 const name = document.getElementById('exam-name').value.trim();
                 const cfu = parseInt(document.getElementById('exam-cfu').value, 10);
                 const date = document.getElementById('exam-date').value;
-                const grade = document.getElementById('exam-grade').value;
+                const isIdoneo = document.getElementById('exam-idoneo').checked;
+                const rawVal = parseInt(document.getElementById('exam-grade-slider').value, 10) || 28;
+                const grade = isIdoneo ? 'IDONEO' : (rawVal === 31 ? '30L' : String(rawVal));
 
                 if (!name || isNaN(cfu)) return;
 
@@ -2229,4 +2241,3 @@
         });
     </script>
 </body>
-</html>
