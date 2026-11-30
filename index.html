@@ -2,332 +2,1136 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Libretto">
     <meta name="theme-color" content="#3730a3">
     <title>Libretto Universitario</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
-        body {
+        /* ==================== DESIGN TOKENS & TEMI ==================== */
+        :root {
+            --bg-app: #f2f4f8;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-input: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --accent-text: #3730a3;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --radius-card: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05);
+            --nav-bg: rgba(255, 255, 255, 0.92);
+            --header-bg: rgba(255, 255, 255, 0.88);
+        }
+
+        html.dark {
+            --bg-app: #090d16;
+            --bg-card: #111827;
+            --bg-subtle: #1e293b;
+            --bg-input: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #1f2937;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --accent-text: #a5b4fc;
+            --danger: #f87171;
+            --danger-soft: rgba(239, 68, 68, 0.15);
+            --success: #34d399;
+            --success-soft: rgba(16, 185, 129, 0.15);
+            --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+            --nav-bg: rgba(17, 24, 39, 0.94);
+            --header-bg: rgba(17, 24, 39, 0.88);
+        }
+
+        /* ==================== RESET & BASE ==================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            line-height: 1.4;
+            min-height: 100vh;
             overscroll-behavior-y: none;
-            user-select: none;
+            -webkit-font-smoothing: antialiased;
         }
-        input, textarea, select {
-            user-select: text;
+
+        button, select, input, label {
+            font-family: inherit;
+            color: inherit;
         }
-        .no-scrollbar::-webkit-scrollbar {
+
+        button, a, select, input[type="checkbox"], input[type="range"] {
+            cursor: pointer;
+        }
+
+        /* ==================== LAYOUT PRINCIPALE ==================== */
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-color: var(--bg-app);
+        }
+
+        /* Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--header-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-sub {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+        }
+
+        .header-title {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-top: 1px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Area Contenuti */
+        .app-main {
+            flex: 1;
+            padding: 16px 16px calc(92px + max(12px, env(safe-area-inset-bottom)));
+        }
+
+        .view-section {
             display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: fadeIn 0.18s ease-out;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+
+        .view-section.active {
+            display: flex;
         }
-        @keyframes slideUp {
-            from { transform: translateY(100%); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        .animate-slide-up {
-            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.97); }
-            to { opacity: 1; transform: scale(1); }
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in {
-            animation: fadeIn 0.2s ease-out forwards;
+
+        /* ==================== CARDS & COMPONENTI ==================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: 18px;
+            box-shadow: var(--shadow-card);
         }
-        .pb-safe {
-            padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
         }
-        .nav-safe {
-            padding-bottom: env(safe-area-inset-bottom);
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        /* Custom Range Slider */
+
+        .text-link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 6px;
+        }
+
+        /* Banner Vuoto / Esempi */
+        .empty-banner {
+            background: var(--accent-soft);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .empty-banner p {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-text);
+        }
+
+        /* ==================== HERO CARD (DASHBOARD) ==================== */
+        .hero-card {
+            background: linear-gradient(135deg, #3730a3 0%, #4f46e5 55%, #2563eb 100%);
+            color: #ffffff;
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: 0 10px 26px rgba(55, 48, 163, 0.28);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .laude-pill {
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 5px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Selettore Rapido Scala */
+        .scale-segmented {
+            display: inline-flex;
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            padding: 2px;
+        }
+
+        .scale-btn {
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 8px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .scale-btn.active {
+            background: #ffffff;
+            color: #3730a3;
+        }
+
+        .hero-grid {
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hero-main-col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(224, 231, 255, 0.9);
+            margin-bottom: 4px;
+        }
+
+        .hero-big-num {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+        }
+
+        .hero-unit {
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(224, 231, 255, 0.85);
+            margin-left: 3px;
+        }
+
+        .hero-sub-row {
+            margin-top: 4px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #e0e7ff;
+        }
+
+        .hero-sub-text {
+            margin-top: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(224, 231, 255, 0.9);
+        }
+
+        .hero-arith-box {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 10px 12px;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 112px;
+        }
+
+        .hero-arith-val {
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .hero-arith-sub {
+            font-size: 14px;
+            font-weight: 700;
+            color: #e0e7ff;
+        }
+
+        .hero-divider {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .grad-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .grad-badge {
+            background: #ffffff;
+            color: #3730a3;
+            font-weight: 900;
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 9px;
+        }
+
+        .slider-box {
+            background: rgba(15, 23, 42, 0.28);
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Range Slider */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
-            background: transparent;
-            cursor: pointer;
-        }
-        input[type="range"]::-webkit-slider-runnable-track {
-            height: 0.45rem;
+            width: 100%;
+            height: 6px;
             border-radius: 999px;
+            background: rgba(255, 255, 255, 0.35);
+            outline: none;
         }
+
+        .slider-dark-track {
+            background: var(--border-color) !important;
+        }
+
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            height: 1.25rem;
-            width: 1.25rem;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            background: #4f46e5;
-            border: 3px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-            margin-top: -0.4rem;
+            background: #ffffff;
+            border: 3px solid #4f46e5;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        /* ==================== PROGRESS BAR CFU ==================== */
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4f46e5, #10b981);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* ==================== PULSANTI ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-bar .btn-primary {
+            flex: 1;
+        }
+
+        /* ==================== SCALA CROMATICA & LISTA ESAMI ==================== */
+        .legend-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 9px 12px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .legend-pills {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .pill-chip {
+            padding: 3px 6px;
+            border-radius: 6px;
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .exam-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 14px 14px 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        .exam-stripe {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+        }
+
+        .exam-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .exam-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .cfu-tag {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .exam-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .exam-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .grade-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 900;
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .mini-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .mini-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-btn.del:hover, .mini-btn.del:active {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* ==================== APPELLI (COUNTDOWN) ==================== */
+        .appeal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .appeal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .countdown-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .cd-today { background: #ef4444; color: #ffffff; }
+        .cd-soon { background: #f59e0b; color: #ffffff; }
+        .cd-future { background: var(--accent-soft); color: var(--accent-text); }
+        .cd-past { background: var(--bg-subtle); color: var(--text-secondary); }
+
+        .appeal-footer {
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .booked-toggle {
+            border: none;
+            padding: 6px 10px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+        }
+
+        .booked-toggle.is-booked {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        /* ==================== SIMULATORE & OPZIONI ==================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+        }
+
+        .preset-btn {
+            padding: 10px 6px;
+            border-radius: 11px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .preset-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .sim-result-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .sim-col-right {
+            border-left: 1px solid var(--border-color);
+            padding-left: 12px;
+            text-align: right;
+        }
+
+        .sim-val {
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .delta-pos { color: var(--success); font-size: 12px; font-weight: 800; }
+        .delta-neg { color: var(--danger); font-size: 12px; font-weight: 800; }
+
+        .list-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        /* ==================== BOTTOM NAVIGATION (SICURA IPHONE) ==================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--nav-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border-color);
+            padding: 8px 6px max(12px, env(safe-area-inset-bottom));
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 4px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .nav-dot {
+            display: none;
+            position: absolute;
+            top: 2px;
+            right: 24%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+        }
+
+        .nav-dot.visible {
+            display: block;
+        }
+
+        /* ==================== MODALI (MAI OVERLAY INVISIBILI) ==================== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-overlay.center {
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-card);
+            border-radius: 24px 24px 0 0;
+            padding: 18px 20px calc(20px + max(10px, env(safe-area-inset-bottom)));
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 360px;
+            background: var(--bg-card);
+            border-radius: 22px;
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .sheet-handle {
+            width: 42px;
+            height: 5px;
+            background: var(--border-color);
+            border-radius: 999px;
+            margin: 0 auto 14px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+        }
+
+        /* ==================== TOAST & EMPTY STATE ==================== */
+        .toast {
+            display: none;
+            position: fixed;
+            top: max(18px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 300;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            white-space: nowrap;
+        }
+
+        html.dark .toast {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 18px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--radius-card);
+            color: var(--text-secondary);
+        }
+
+        .empty-state h4 {
+            color: var(--text-primary);
+            font-size: 15px;
+            margin: 8px 0 4px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+        }
+
+        .chart-box {
+            width: 100%;
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 min-h-screen">
-
-    <!-- Contenitore Principale Mobile-First -->
-    <div class="max-w-md mx-auto min-h-screen bg-slate-50 dark:bg-slate-950 relative shadow-2xl shadow-slate-200/60 dark:shadow-none flex flex-col">
-
-        <!-- Header Superiore Fisso -->
-        <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 px-5 py-4 flex items-center justify-between">
+<body>
+    <div class="app-shell">
+        <!-- HEADER -->
+        <header class="app-header">
             <div>
-                <p id="header-subtitle" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Carriera Magistrale • 120 CFU</p>
-                <h1 id="header-title" class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Panoramica</h1>
+                <div id="header-sub" class="header-sub">Obiettivo • 120 CFU</div>
+                <h1 id="header-title" class="header-title">Panoramica</h1>
             </div>
-            <div class="flex items-center gap-2">
-                <button onclick="toggleTheme()" aria-label="Cambia tema" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition">
-                    <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
-                </button>
-            </div>
+            <button type="button" id="btn-theme" class="icon-btn" aria-label="Cambia tema">
+                <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
         </header>
 
-        <!-- Area Contenuto Principale -->
-        <main id="app-content" class="flex-1 px-4 pt-4 pb-safe overflow-y-auto no-scrollbar space-y-4">
-            
-            <!-- Banner Dati Demo (visibile solo finché sono attivi i dati demo) -->
-            <div id="demo-banner" class="hidden bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-sparkles text-indigo-600 dark:text-indigo-400"></i>
-                    <p class="text-xs text-indigo-950 dark:text-indigo-200 font-medium leading-tight">Stai visualizzando dati di esempio.</p>
-                </div>
-                <button onclick="openModal('modal-confirm-reset')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold whitespace-nowrap active:scale-95 transition">
-                    Svuota e inizia
-                </button>
-            </div>
+        <!-- MAIN CONTENT -->
+        <main class="app-main">
 
-            <!-- ==================== VISTA 1: HOME (DASHBOARD) ==================== -->
-            <section id="view-dashboard" class="space-y-4 animate-fade-in">
+            <!-- ==================== 1. HOME (DASHBOARD) ==================== -->
+            <section id="view-home" class="view-section active">
                 
-                <!-- Card Principale: Media Pesata, Media Aritmetica e Voto di Laurea -->
-                <div class="rounded-3xl p-5 text-white shadow-xl shadow-indigo-900/15 bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-700 relative overflow-hidden">
-                    <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl"></div>
-                    <div class="absolute -left-6 -bottom-10 w-32 h-32 rounded-full bg-blue-950/30 blur-lg"></div>
-                    
-                    <div class="relative z-10">
-                        <!-- Selettore Rapido Scala (/30 | /110 | Entrambi) -->
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-xs">
-                                <i class="fa-solid fa-scale-balanced text-[10px]"></i>
-                                <span>30L = <span id="hero-laude-val">30</span></span>
-                            </span>
+                <!-- Banner opzionale quando il libretto è vuoto -->
+                <div id="empty-welcome-banner" class="empty-banner hidden">
+                    <p>Libretto vuoto. Vuoi provare con dati di esempio?</p>
+                    <button type="button" id="btn-load-demo-home" class="btn btn-primary btn-sm">Carica esempi</button>
+                </div>
 
-                            <div class="inline-flex p-0.5 rounded-xl bg-indigo-950/45 border border-white/15" role="group" aria-label="Scala medie">
-                                <button type="button" onclick="setGradeScale('both')" id="scale-btn-both" class="scale-toggle-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition">Entrambi</button>
-                                <button type="button" onclick="setGradeScale('30')" id="scale-btn-30" class="scale-toggle-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition">/30</button>
-                                <button type="button" onclick="setGradeScale('110')" id="scale-btn-110" class="scale-toggle-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition">/110</button>
+                <!-- Hero Card Medie & Laurea -->
+                <div class="hero-card">
+                    <div class="hero-top">
+                        <span class="laude-pill">30L = <span id="hero-laude-val">30</span></span>
+                        <div class="scale-segmented" role="group" aria-label="Scala medie">
+                            <button type="button" class="scale-btn active" data-scale="both">Entrambi</button>
+                            <button type="button" class="scale-btn" data-scale="30">/30</button>
+                            <button type="button" class="scale-btn" data-scale="110">/110</button>
+                        </div>
+                    </div>
+
+                    <div class="hero-grid">
+                        <div class="hero-main-col">
+                            <div class="hero-label">Media Pesata</div>
+                            <!-- Vista Entrambi -->
+                            <div id="w-both-box">
+                                <div><span id="w-val-30" class="hero-big-num">--</span><span class="hero-unit">/30</span></div>
+                                <div class="hero-sub-row"><span id="w-val-110">--</span><span class="hero-unit">/110</span></div>
+                            </div>
+                            <!-- Vista Singola -->
+                            <div id="w-single-box" class="hidden">
+                                <div><span id="w-single-val" class="hero-big-num">--</span><span id="w-single-unit" class="hero-unit">/30</span></div>
+                                <div id="w-single-alt" class="hero-sub-text">Base: -- / 110</div>
                             </div>
                         </div>
 
-                        <div class="flex items-stretch justify-between gap-2">
-                            <!-- Blocco Media Pesata -->
-                            <div class="flex-1 min-w-0">
-                                <p class="text-[11px] text-indigo-100 font-bold uppercase tracking-wider mb-1">Media Pesata</p>
-                                
-                                <!-- Modalità Entrambi -->
-                                <div id="weighted-both-view" class="space-y-0.5">
-                                    <div class="flex items-baseline gap-1.5">
-                                        <h2 id="weighted-average" class="text-4xl font-black tracking-tight">--</h2>
-                                        <span class="text-xs text-indigo-200 font-bold">/ 30</span>
-                                    </div>
-                                    <div class="flex items-baseline gap-1.5 text-indigo-100">
-                                        <span id="weighted-average-110" class="text-xl font-extrabold text-white">--</span>
-                                        <span class="text-xs text-indigo-200 font-semibold">/ 110</span>
-                                    </div>
-                                </div>
-
-                                <!-- Modalità Solo /30 o Solo /110 -->
-                                <div id="weighted-single-view" class="hidden">
-                                    <div class="flex items-baseline gap-1.5">
-                                        <h2 id="weighted-single-val" class="text-5xl font-black tracking-tight">--</h2>
-                                        <span id="weighted-single-unit" class="text-sm text-indigo-200 font-bold">/ 30</span>
-                                    </div>
-                                    <p id="weighted-single-sub" class="text-xs text-indigo-100/90 font-semibold mt-1">Equivalente: -- / 110</p>
-                                </div>
+                        <div class="hero-arith-box">
+                            <div class="hero-label">Aritmetica</div>
+                            <div id="a-both-box">
+                                <div class="hero-arith-val"><span id="a-val-30">--</span> <span style="font-size:11px;opacity:.8">/30</span></div>
+                                <div class="hero-arith-sub"><span id="a-val-110">--</span> <span style="font-size:10px;opacity:.8">/110</span></div>
                             </div>
-
-                            <!-- Box Media Aritmetica -->
-                            <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-3.5 py-2.5 text-right border border-white/10 flex flex-col justify-center shrink-0">
-                                <p class="text-[10px] text-indigo-100 uppercase font-bold tracking-wider">Aritmetica</p>
-                                <div id="arith-both-view" class="mt-0.5 space-y-0.5">
-                                    <p class="text-lg font-extrabold leading-tight"><span id="arithmetic-average">--</span> <span class="text-[10px] font-semibold text-indigo-200">/30</span></p>
-                                    <p class="text-sm font-bold text-indigo-100 leading-tight"><span id="arithmetic-average-110">--</span> <span class="text-[10px] font-semibold text-indigo-200">/110</span></p>
-                                </div>
-                                <div id="arith-single-view" class="hidden mt-0.5">
-                                    <p class="text-2xl font-extrabold leading-tight"><span id="arithmetic-single-val">--</span></p>
-                                    <p id="arithmetic-single-unit" class="text-[10px] font-bold text-indigo-200">/ 30</p>
-                                </div>
+                            <div id="a-single-box" class="hidden">
+                                <div class="hero-arith-val" style="font-size:22px"><span id="a-single-val">--</span></div>
+                                <div id="a-single-unit" style="font-size:11px;opacity:.85">/30</div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Separatore & Proiezione Voto di Laurea -->
-                        <div class="mt-4 pt-3.5 border-t border-white/15">
-                            <div class="flex items-center justify-between mb-2">
-                                <div>
-                                    <p class="text-[11px] text-indigo-100 font-semibold">Base di partenza: <strong id="graduation-base" class="text-white">--</strong> / 110</p>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-[11px] text-indigo-100 font-medium">Voto stimato: </span>
-                                    <span id="graduation-final" class="px-2.5 py-0.5 rounded-lg bg-white text-indigo-700 font-black text-sm shadow-xs">--</span>
-                                </div>
-                            </div>
-                            <!-- Cursore Punti Tesi -->
-                            <div class="flex items-center gap-3 bg-indigo-950/35 rounded-2xl px-3 py-2">
-                                <span class="text-[11px] font-bold text-indigo-100 whitespace-nowrap">Punti Tesi: +<span id="thesis-points-label">0</span></span>
-                                <input type="range" id="thesis-points-slider" min="0" max="11" value="0" oninput="updateThesisPoints(this.value)" class="w-full accent-white">
-                            </div>
+                    <div class="hero-divider">
+                        <div class="grad-row">
+                            <span>Base di partenza: <strong id="grad-base">--</strong> / 110</span>
+                            <span id="grad-final" class="grad-badge">--</span>
+                        </div>
+                        <div class="slider-box">
+                            <span style="white-space:nowrap">Punti Tesi: +<span id="thesis-val-label">0</span></span>
+                            <input type="range" id="thesis-slider" min="0" max="11" value="0">
                         </div>
                     </div>
                 </div>
 
-                <!-- Card Avanzamento CFU -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-award"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm text-slate-800 dark:text-white">Avanzamento CFU</h3>
-                                <p id="cfu-remaining-text" class="text-[11px] text-slate-500 dark:text-slate-400">Mancano 120 CFU alla laurea</p>
-                            </div>
+                <!-- Avanzamento CFU -->
+                <div class="card">
+                    <div class="card-header" style="margin-bottom:4px">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            Avanzamento CFU
                         </div>
-                        <div class="text-right">
-                            <span id="cfu-earned" class="text-lg font-black text-slate-900 dark:text-white">0</span>
-                            <span class="text-xs font-bold text-slate-400">/ <span id="cfu-target-display">120</span></span>
+                        <div style="font-weight:900;font-size:16px">
+                            <span id="cfu-earned">0</span> <span style="font-size:12px;color:var(--text-secondary)">/ <span id="cfu-target-label">120</span></span>
                         </div>
                     </div>
-                    <!-- Barra Progresso -->
-                    <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
-                        <div id="cfu-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="progress-track">
+                        <div id="cfu-progress-fill" class="progress-fill"></div>
                     </div>
-                    <div class="flex justify-between items-center mt-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        <span id="exams-passed-count">0 esami superati</span>
-                        <span id="cfu-percentage" class="text-indigo-600 dark:text-indigo-400 font-bold">0%</span>
+                    <div class="meta-row">
+                        <span id="cfu-remaining-label">Mancano 120 CFU alla laurea</span>
+                        <span id="cfu-pct-label" style="color:var(--accent);font-weight:800">0%</span>
                     </div>
                 </div>
 
-                <!-- Card Prossimi Appelli in Arrivo -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-3.5">
-                        <h3 class="font-bold text-sm text-slate-800 dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-hourglass-half text-indigo-500"></i>
-                            Prossimi Appelli
-                        </h3>
-                        <button onclick="switchTab('exams-calendar')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Vedi tutti</button>
+                <!-- Prossimo Appello -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            Prossimo Appello
+                        </div>
+                        <button type="button" id="btn-goto-appeals" class="text-link-btn">Vedi tutti</button>
                     </div>
-                    <div id="dash-upcoming-exams" class="space-y-2.5">
-                        <!-- Popolato via JS -->
-                    </div>
+                    <div id="home-next-appeal"></div>
                 </div>
 
-                <!-- Card Grafico Andamento Voti -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="font-bold text-sm text-slate-800 dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-line text-indigo-500"></i>
+                <!-- Grafico Andamento -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                             Andamento Cronologico Voti
-                        </h3>
-                        <span class="text-[11px] font-semibold text-slate-400">18 – 30</span>
+                        </div>
+                        <span style="font-size:11px;font-weight:700;color:var(--text-muted)">18 – 30</span>
                     </div>
-                    <div id="grades-chart-container" class="w-full h-44 flex items-center justify-center">
-                        <!-- SVG Chart generato via JS -->
-                    </div>
-                </div>
-
-            </section>
-
-            <!-- ==================== VISTA 2: LIBRETTO (VOTI ORDINATI PER DATA) ==================== -->
-            <section id="view-libretto" class="hidden space-y-4 animate-fade-in">
-                
-                <!-- Barra Azioni & Ordinamento -->
-                <div class="flex items-center gap-2">
-                    <button onclick="openAddExamModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-2xl shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 active:scale-98 transition text-sm">
-                        <i class="fa-solid fa-plus"></i> Registra Esame
-                    </button>
-                    <button onclick="toggleLibrettoSort()" id="btn-sort-libretto" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold py-3 px-3.5 rounded-2xl shadow-sm flex items-center gap-1.5 active:scale-98 transition text-xs">
-                        <i class="fa-solid fa-arrow-down-wide-short text-indigo-500"></i>
-                        <span id="sort-label">Più recenti</span>
-                    </button>
-                </div>
-
-                <!-- Legenda Scala Cromatica Qualità Voto -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-2.5 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[10px] font-bold">
-                    <span class="text-slate-400 uppercase">Scala:</span>
-                    <div class="flex items-center gap-1.5">
-                        <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400">18-20</span>
-                        <span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-400">21-23</span>
-                        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400">24-26</span>
-                        <span class="px-1.5 py-0.5 rounded bg-lime-100 text-lime-700 dark:bg-lime-950 dark:text-lime-400">27-28</span>
-                        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">29-30L</span>
-                    </div>
-                </div>
-
-                <!-- Lista Esami Sostenuti -->
-                <div id="libretto-list" class="space-y-3">
-                    <!-- Popolato via JS -->
+                    <div id="grades-chart" class="chart-box"></div>
                 </div>
             </section>
 
-            <!-- ==================== VISTA 3: APPELLI (COUNTDOWN ESAMI) ==================== -->
-            <section id="view-exams-calendar" class="hidden space-y-4 animate-fade-in">
-                
-                <button onclick="openAddAppealModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 active:scale-98 transition text-sm">
-                    <i class="fa-solid fa-calendar-plus"></i> Aggiungi Appello d'Esame
+            <!-- ==================== 2. LIBRETTO (VOTI) ==================== -->
+            <section id="view-libretto" class="view-section">
+                <div class="action-bar">
+                    <button type="button" id="btn-add-exam" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Aggiungi Esame
+                    </button>
+                    <button type="button" id="btn-sort-exams" class="btn btn-secondary btn-sm">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+                        <span id="sort-exams-label">Più recenti</span>
+                    </button>
+                </div>
+
+                <div class="legend-bar">
+                    <span style="color:var(--text-secondary)">SCALA VOTI:</span>
+                    <div class="legend-pills">
+                        <span class="pill-chip" style="background:#ef4444">18-20</span>
+                        <span class="pill-chip" style="background:#f97316">21-23</span>
+                        <span class="pill-chip" style="background:#eab308">24-26</span>
+                        <span class="pill-chip" style="background:#84cc16">27-28</span>
+                        <span class="pill-chip" style="background:#10b981">29-30L</span>
+                    </div>
+                </div>
+
+                <div id="libretto-list" style="display:flex;flex-direction:column;gap:10px"></div>
+            </section>
+
+            <!-- ==================== 3. APPELLI (COUNTDOWN) ==================== -->
+            <section id="view-appeals" class="view-section">
+                <button type="button" id="btn-add-appeal" class="btn btn-primary btn-block">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Nuovo Appello
                 </button>
 
-                <!-- Lista Appelli con Countdown -->
-                <div id="appeals-list" class="space-y-3">
-                    <!-- Popolato via JS -->
-                </div>
+                <div id="appeals-list" style="display:flex;flex-direction:column;gap:12px"></div>
             </section>
 
-            <!-- ==================== VISTA 4: SIMULATORE & OPZIONI ==================== -->
-            <section id="view-settings" class="hidden space-y-4 animate-fade-in">
+            <!-- ==================== 4. SIMULA & OPZ ==================== -->
+            <section id="view-settings" class="view-section">
                 
-                <!-- Simulatore Impatto Prossimo Esame -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-base">Simulatore Prossimo Esame</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Scopri come cambia la media prima di accettare un voto</p>
-                        </div>
+                <!-- Simulatore -->
+                <div class="card" style="display:flex;flex-direction:column;gap:14px">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+                        Simulatore Prossimo Esame
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">CFU Esame</label>
-                            <select id="sim-cfu-input" onchange="runSimulator()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm outline-none">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="sim-cfu">CFU Esame</label>
+                            <select id="sim-cfu" class="form-control">
                                 <option value="3">3 CFU</option>
                                 <option value="4">4 CFU</option>
                                 <option value="5">5 CFU</option>
@@ -339,1319 +1143,1090 @@
                                 <option value="15">15 CFU</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Voto Ipotizzato</label>
-                            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-black text-base">
-                                <span id="sim-grade-display">27</span>
-                                <span id="sim-grade-badge" class="text-[10px] px-2 py-0.5 rounded-md bg-lime-200 text-lime-900">Ottimo</span>
+                        <div class="form-group">
+                            <label class="form-label">Voto Ipotetico</label>
+                            <div class="form-control" style="display:flex;align-items:center;justify-content:space-between">
+                                <strong id="sim-grade-label" style="font-size:16px">27</strong>
+                                <span id="sim-grade-dot" style="width:12px;height:12px;border-radius:50%;background:#84cc16"></span>
                             </div>
                         </div>
                     </div>
 
                     <div>
-                        <input type="range" id="sim-grade-slider" min="18" max="31" value="27" oninput="runSimulator()" class="w-full bg-slate-200 dark:bg-slate-700 rounded-lg">
-                        <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-1">
-                            <span>18</span>
-                            <span>21</span>
-                            <span>24</span>
-                            <span>27</span>
-                            <span>30</span>
-                            <span>30L</span>
+                        <input type="range" id="sim-grade-slider" class="slider-dark-track" min="18" max="31" value="27">
+                        <div class="meta-row" style="font-size:10px;margin-top:6px">
+                            <span>18</span><span>21</span><span>24</span><span>27</span><span>30</span><span>30L</span>
                         </div>
                     </div>
 
-                    <!-- Risultato Simulazione -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 grid grid-cols-2 gap-3 divide-x divide-slate-200 dark:divide-slate-700">
+                    <div class="sim-result-box">
                         <div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Media in 30esimi</p>
-                            <div class="flex items-baseline gap-1.5 mt-0.5">
-                                <span id="sim-new-avg" class="text-xl font-black text-slate-900 dark:text-white">--</span>
-                                <span class="text-[10px] font-bold text-slate-400">/30</span>
-                            </div>
-                            <span id="sim-diff-avg" class="inline-block mt-0.5 text-xs font-extrabold text-emerald-600">+0.00</span>
+                            <div class="form-label">Nuova Media /30</div>
+                            <div class="sim-val"><span id="sim-new-30">--</span></div>
+                            <div id="sim-delta-30" class="delta-pos">+0.00</div>
                         </div>
-                        <div class="pl-3 text-right">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Base in 110mi</p>
-                            <div class="flex items-baseline justify-end gap-1.5 mt-0.5">
-                                <span id="sim-new-grad" class="text-xl font-black text-indigo-600 dark:text-indigo-400">--</span>
-                                <span class="text-[10px] font-bold text-slate-400">/110</span>
-                            </div>
-                            <span id="sim-diff-grad" class="inline-block mt-0.5 text-xs font-extrabold text-emerald-600">+0.00</span>
+                        <div class="sim-col-right">
+                            <div class="form-label">Nuova Base /110</div>
+                            <div class="sim-val" style="color:var(--accent)"><span id="sim-new-110">--</span></div>
+                            <div id="sim-delta-110" class="delta-pos">+0.00</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Impostazioni Regole di Calcolo (30L e CFU Totali) -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-sliders text-indigo-500"></i>
+                <!-- Impostazioni Regole -->
+                <div class="card" style="display:flex;flex-direction:column;gap:16px">
+                    <div class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                         Regole di Calcolo
-                    </h3>
+                    </div>
 
-                    <!-- Valore 30 e Lode -->
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-xs font-bold text-slate-600 dark:text-slate-300">Valore del 30 e Lode</label>
-                            <span class="text-[11px] text-slate-400">Modificabile in qualsiasi momento</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-2">
-                            <button type="button" onclick="setLaudeValue(30)" id="laude-btn-30" class="laude-preset py-2.5 rounded-xl font-bold text-xs border transition">30</button>
-                            <button type="button" onclick="setLaudeValue(30.5)" id="laude-btn-30.5" class="laude-preset py-2.5 rounded-xl font-bold text-xs border transition">30.5</button>
-                            <button type="button" onclick="setLaudeValue(31)" id="laude-btn-31" class="laude-preset py-2.5 rounded-xl font-bold text-xs border transition">31</button>
-                            <input type="number" id="custom-laude-input" step="0.1" min="30" max="35" onchange="setLaudeValue(parseFloat(this.value))" placeholder="Altro" class="px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center font-bold text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="form-group">
+                        <label class="form-label">Valore del 30 e Lode</label>
+                        <div class="grid-4">
+                            <button type="button" class="preset-btn laude-btn" data-laude="30">30</button>
+                            <button type="button" class="preset-btn laude-btn" data-laude="30.5">30.5</button>
+                            <button type="button" class="preset-btn laude-btn" data-laude="31">31</button>
+                            <input type="number" id="custom-laude-input" class="form-control" style="padding:8px;text-align:center" step="0.1" min="30" max="35" placeholder="Altro">
                         </div>
                     </div>
 
-                    <!-- Obiettivo CFU Totali -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">CFU Totali del Corso</label>
-                        <div class="grid grid-cols-4 gap-2">
-                            <button type="button" onclick="setTargetCfu(120)" id="cfu-btn-120" class="cfu-preset py-2.5 rounded-xl font-bold text-xs border transition">120</button>
-                            <button type="button" onclick="setTargetCfu(180)" id="cfu-btn-180" class="cfu-preset py-2.5 rounded-xl font-bold text-xs border transition">180</button>
-                            <button type="button" onclick="setTargetCfu(300)" id="cfu-btn-300" class="cfu-preset py-2.5 rounded-xl font-bold text-xs border transition">300</button>
-                            <input type="number" id="custom-cfu-input" min="10" max="500" onchange="setTargetCfu(parseInt(this.value))" placeholder="Altro" class="px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center font-bold text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="form-group">
+                        <label class="form-label">Obiettivo CFU Totali</label>
+                        <div class="grid-4">
+                            <button type="button" class="preset-btn cfu-btn" data-cfu="120">120</button>
+                            <button type="button" class="preset-btn cfu-btn" data-cfu="180">180</button>
+                            <button type="button" class="preset-btn cfu-btn" data-cfu="300">300</button>
+                            <input type="number" id="custom-cfu-input" class="form-control" style="padding:8px;text-align:center" min="10" max="500" placeholder="Altro">
                         </div>
                     </div>
                 </div>
 
-                <!-- Salvataggio, Backup e Reset -->
-                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                    <h3 class="font-bold text-base">Backup e Dati</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">I tuoi dati restano salvati nella memoria del telefono anche offline.</p>
+                <!-- Backup JSON -->
+                <div class="card" style="display:flex;flex-direction:column;gap:10px">
+                    <div class="card-title">Backup e Dati</div>
+                    <p style="font-size:12px;color:var(--text-secondary)">I dati restano salvati in locale sul tuo dispositivo.</p>
 
-                    <button onclick="exportData()" class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs flex items-center justify-between transition">
-                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-download text-indigo-500"></i> Esporta Backup (JSON)</span>
-                        <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                    <button type="button" id="btn-export-json" class="list-btn">
+                        <span>Esporta Backup (.json)</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     </button>
 
-                    <label class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs flex items-center justify-between transition cursor-pointer">
-                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-upload text-emerald-500"></i> Importa Backup (JSON)</span>
-                        <i class="fa-solid fa-chevron-right text-slate-400"></i>
-                        <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden">
+                    <label class="list-btn" style="cursor:pointer">
+                        <span>Importa Backup (.json)</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <input type="file" id="input-import-json" accept=".json,application/json" class="hidden">
                     </label>
 
-                    <button onclick="loadDemoData()" class="w-full py-3 px-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-semibold text-xs flex items-center justify-between transition">
-                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-rotate"></i> Carica Dati di Esempio</span>
-                        <i class="fa-solid fa-chevron-right"></i>
+                    <button type="button" id="btn-load-demo-opt" class="list-btn">
+                        <span>Carica Dati di Esempio</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                     </button>
 
-                    <button onclick="openModal('modal-confirm-reset')" class="w-full py-3 px-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold text-xs flex items-center justify-between transition">
-                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-trash-can"></i> Azzera Tutto il Libretto</span>
-                        <i class="fa-solid fa-chevron-right"></i>
+                    <button type="button" id="btn-reset-all" class="list-btn" style="color:var(--danger);background:var(--danger-soft);border-color:transparent">
+                        <span>Svuota tutti i dati</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                 </div>
-
-                <!-- Guida Installazione su Smartphone -->
-                <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-5 shadow-md space-y-2">
-                    <div class="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-wider">
-                        <i class="fa-solid fa-mobile-screen-button"></i>
-                        <span>Installa su Schermata Home</span>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        <strong>iPhone (Safari):</strong> Tocca <em>Condividi</em> <i class="fa-solid fa-arrow-up-from-bracket mx-0.5"></i> in basso e scegli <strong>"Aggiungi alla schermata Home"</strong>.<br>
-                        <strong>Android (Chrome):</strong> Tocca i <em>3 puntini</em> <i class="fa-solid fa-ellipsis-vertical mx-0.5"></i> in alto a destra e scegli <strong>"Installa app"</strong> o <strong>"Aggiungi a schermata Home"</strong>.
-                    </p>
-                </div>
-
             </section>
-
         </main>
 
-        <!-- Barra di Navigazione Inferiore Fissa (4 Schede) -->
-        <nav class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/80 nav-safe">
-            <div class="grid grid-cols-4 h-16">
-                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-indigo-600 dark:text-indigo-400 transition">
-                    <i class="fa-solid fa-house text-lg"></i>
-                    <span class="text-[10px] font-bold">Home</span>
-                </button>
-                <button onclick="switchTab('libretto')" id="nav-libretto" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500 transition">
-                    <i class="fa-solid fa-book-bookmark text-lg"></i>
-                    <span class="text-[10px] font-semibold">Libretto</span>
-                </button>
-                <button onclick="switchTab('exams-calendar')" id="nav-exams-calendar" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500 transition relative">
-                    <i class="fa-solid fa-calendar-days text-lg"></i>
-                    <span class="text-[10px] font-semibold">Appelli</span>
-                    <span id="appeals-badge" class="hidden absolute top-2 right-6 w-2 h-2 rounded-full bg-indigo-500"></span>
-                </button>
-                <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500 transition">
-                    <i class="fa-solid fa-sliders text-lg"></i>
-                    <span class="text-[10px] font-semibold">Simula & Opz</span>
-                </button>
-            </div>
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav" aria-label="Navigazione principale">
+            <button type="button" class="nav-item active" data-tab="home">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Home</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="libretto">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Libretto</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="appeals">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Appelli</span>
+                <span id="appeals-nav-dot" class="nav-dot"></span>
+            </button>
+            <button type="button" class="nav-item" data-tab="settings">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span>Simula &amp; Opz</span>
+            </button>
         </nav>
-
     </div>
 
-    <!-- ==================== MODALI ==================== -->
+    <!-- ==================== MODALE ESAME ==================== -->
+    <div id="modal-exam" class="modal-overlay" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <h3 id="modal-exam-title" class="modal-title">Aggiungi Esame</h3>
+            <form id="form-exam" style="display:flex;flex-direction:column;gap:13px">
+                <input type="hidden" id="exam-id">
+                <input type="hidden" id="exam-from-appeal-id">
 
-    <!-- Backdrop -->
-    <div id="modal-backdrop" onclick="closeAllModals()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden transition-opacity"></div>
-
-    <!-- Modale 1: Registra / Modifica Esame nel Libretto -->
-    <div id="modal-exam" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl p-6 z-50 hidden animate-slide-up border-t border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-        <div class="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
-        <h3 id="modal-exam-title" class="text-lg font-extrabold mb-4">Registra Esame</h3>
-        
-        <form onsubmit="handleSaveExam(event)" class="space-y-4">
-            <input type="hidden" id="exam-edit-id">
-            <input type="hidden" id="exam-from-appeal-id">
-
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Nome Insegnamento</label>
-                <input type="text" id="exam-name-input" required placeholder="Es. Analisi Matematica II, Diritto Privato..." class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">CFU</label>
-                    <input type="number" id="exam-cfu-input" min="1" max="30" required value="6" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-extrabold">
+                <div class="form-group">
+                    <label class="form-label" for="exam-name">Nome Materia</label>
+                    <input type="text" id="exam-name" class="form-control" required placeholder="Es. Analisi Matematica II">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Data Esame</label>
-                    <input type="date" id="exam-date-input" required class="w-full px-3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold">
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="exam-cfu">CFU</label>
+                        <input type="number" id="exam-cfu" class="form-control" min="1" max="30" value="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="exam-date">Data</label>
+                        <input type="date" id="exam-date" class="form-control" required>
+                    </div>
                 </div>
-            </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Voto Conseguito</label>
-                <select id="exam-grade-input" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-base font-extrabold">
-                    <option value="30L">30 e Lode</option>
-                    <option value="30">30</option>
-                    <option value="29">29</option>
-                    <option value="28" selected>28</option>
-                    <option value="27">27</option>
-                    <option value="26">26</option>
-                    <option value="25">25</option>
-                    <option value="24">24</option>
-                    <option value="23">23</option>
-                    <option value="22">22</option>
-                    <option value="21">21</option>
-                    <option value="20">20</option>
-                    <option value="19">19</option>
-                    <option value="18">18</option>
-                    <option value="IDONEO">Idoneità (solo CFU, non fa media)</option>
-                </select>
-            </div>
-
-            <div class="flex gap-2 pt-2">
-                <button type="button" onclick="closeAllModals()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Annulla</button>
-                <button type="submit" class="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-600/20">Salva nel Libretto</button>
-            </div>
-        </form>
-    </div>
-
-    <!-- Modale 2: Aggiungi / Modifica Appello -->
-    <div id="modal-appeal" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl p-6 z-50 hidden animate-slide-up border-t border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
-        <div class="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-4"></div>
-        <h3 id="modal-appeal-title" class="text-lg font-extrabold mb-4">Nuovo Appello d'Esame</h3>
-        
-        <form onsubmit="handleSaveAppeal(event)" class="space-y-4">
-            <input type="hidden" id="appeal-edit-id">
-
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Nome Esame</label>
-                <input type="text" id="appeal-name-input" required placeholder="Es. Economia Politica" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Data Appello</label>
-                    <input type="date" id="appeal-date-input" required class="w-full px-3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold">
+                <div class="form-group">
+                    <label class="form-label" for="exam-grade">Voto / Esito</label>
+                    <select id="exam-grade" class="form-control">
+                        <option value="30L">30 e Lode</option>
+                        <option value="30">30</option>
+                        <option value="29">29</option>
+                        <option value="28" selected>28</option>
+                        <option value="27">27</option>
+                        <option value="26">26</option>
+                        <option value="25">25</option>
+                        <option value="24">24</option>
+                        <option value="23">23</option>
+                        <option value="22">22</option>
+                        <option value="21">21</option>
+                        <option value="20">20</option>
+                        <option value="19">19</option>
+                        <option value="18">18</option>
+                        <option value="IDONEO">Idoneità (solo CFU, non fa media)</option>
+                    </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">CFU</label>
-                    <input type="number" id="appeal-cfu-input" min="1" max="30" required value="9" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-extrabold">
+
+                <div class="grid-2" style="margin-top:6px">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modal-exam">Annulla</button>
+                    <button type="submit" class="btn btn-primary">Salva</button>
                 </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Ora (opzionale)</label>
-                    <input type="time" id="appeal-time-input" class="w-full px-3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none outline-none text-sm font-semibold">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Aula / Note</label>
-                    <input type="text" id="appeal-room-input" placeholder="Es. Aula Magna / Scritto" class="w-full px-3 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none outline-none text-sm">
-                </div>
-            </div>
-
-            <!-- Interruttore Prenotato su Portale -->
-            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 cursor-pointer">
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                    <i class="fa-solid fa-check-double text-indigo-500"></i>
-                    Prenotato sul portale studenti
-                </span>
-                <input type="checkbox" id="appeal-booked-input" class="w-5 h-5 accent-indigo-600 rounded">
-            </label>
-
-            <div class="flex gap-2 pt-2">
-                <button type="button" onclick="closeAllModals()" class="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Annulla</button>
-                <button type="submit" class="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-600/20">Salva Appello</button>
-            </div>
-        </form>
-    </div>
-
-    <!-- Modale 3: Conferma Azzeramento -->
-    <div id="modal-confirm-reset" class="fixed inset-x-4 top-1/2 -translate-y-1/2 max-w-sm mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 z-50 hidden animate-fade-in shadow-2xl border border-slate-200 dark:border-slate-800 text-center">
-        <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-        </div>
-        <h3 class="text-lg font-extrabold">Azzerare il libretto?</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Verranno cancellati tutti gli esami e gli appelli salvati, lasciando il libretto vuoto pronto per i tuoi dati reali.</p>
-        <div class="flex gap-2">
-            <button onclick="closeAllModals()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Annulla</button>
-            <button onclick="resetAllData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Sì, svuota tutto</button>
+            </form>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
-        <span id="toast-message">Operazione completata</span>
+    <!-- ==================== MODALE APPELLO ==================== -->
+    <div id="modal-appeal" class="modal-overlay" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="sheet-handle"></div>
+            <h3 id="modal-appeal-title" class="modal-title">Nuovo Appello</h3>
+            <form id="form-appeal" style="display:flex;flex-direction:column;gap:13px">
+                <input type="hidden" id="appeal-id">
+
+                <div class="form-group">
+                    <label class="form-label" for="appeal-name">Nome Esame</label>
+                    <input type="text" id="appeal-name" class="form-control" required placeholder="Es. Fisica Tecnica">
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="appeal-date">Data Appello</label>
+                        <input type="date" id="appeal-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="appeal-cfu">CFU</label>
+                        <input type="number" id="appeal-cfu" class="form-control" min="1" max="30" value="6" required>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="appeal-time">Ora (opzionale)</label>
+                        <input type="time" id="appeal-time" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="appeal-room">Aula (opzionale)</label>
+                        <input type="text" id="appeal-room" class="form-control" placeholder="Es. Aula 3 / Scritto">
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    <span>Prenotato sul portale</span>
+                    <input type="checkbox" id="appeal-booked">
+                </label>
+
+                <div class="grid-2" style="margin-top:6px">
+                    <button type="button" class="btn btn-secondary" data-close-modal="modal-appeal">Annulla</button>
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <!-- ==================== LOGICA JAVASCRIPT ==================== -->
+    <!-- ==================== MODALE CONFERMA ==================== -->
+    <div id="modal-confirm" class="modal-overlay center" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <h3 id="confirm-title" class="modal-title" style="margin-bottom:8px">Conferma</h3>
+            <p id="confirm-message" style="font-size:13px;color:var(--text-secondary);margin-bottom:18px">Sei sicuro di voler procedere?</p>
+            <div class="grid-2">
+                <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Annulla</button>
+                <button type="button" id="btn-confirm-ok" class="btn btn-danger">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ==================== JAVASCRIPT VANILLA (ES6) ==================== -->
     <script>
-        const STORAGE_KEY = 'libretto_universitario_v1';
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'libretto_uni_standalone_v2';
 
-        let appState = {
-            theme: 'light',
-            laudeValue: 30,       // Valore del 30L (30 di default, modificabile)
-            targetCfu: 120,       // Corso da 120 CFU di default
-            thesisPoints: 0,      // Punti tesi per simulazione laurea
-            gradeScale: 'both',   // Selettore rapido Home: 'both' | '30' | '110'
-            sortDesc: true,       // Ordinamento libretto: true = dal più recente
-            isDemo: false,
-            exams: [],            // { id, name, cfu, grade: '18'..'30'|'30L'|'IDONEO', date: 'YYYY-MM-DD' }
-            appeals: []           // { id, name, cfu, date: 'YYYY-MM-DD', time, room, booked }
-        };
-// ... existing code ... -->
-            const weightedAvg = gradedCfu > 0 ? (totalWeightedSum / gradedCfu) : null;
-            const arithmeticAvg = gradedCount > 0 ? (simpleSum / gradedCount) : null;
-            const graduationBase = weightedAvg !== null ? (weightedAvg * 110) / 30 : null;
-            const arithmeticBase110 = arithmeticAvg !== null ? (arithmeticAvg * 110) / 30 : null;
-
-            return {
-                weightedAvg,
-                arithmeticAvg,
-                graduationBase,
-                arithmeticBase110,
-                gradedCfu,
-                totalEarnedCfu,
-                examsCount: appState.exams.length
+            // 1. SAFE STORAGE (Fallback automatico in RAM se Safari blocca localStorage)
+            const ramStorage = {};
+            const SafeStorage = {
+                get(key) {
+                    try {
+                        const val = window.localStorage.getItem(key);
+                        return val !== null ? val : (ramStorage[key] || null);
+                    } catch (e) {
+                        return ramStorage[key] || null;
+                    }
+                },
+                set(key, val) {
+                    ramStorage[key] = val;
+                    try {
+                        window.localStorage.setItem(key, val);
+                    } catch (e) {
+                        // Modalità privata / sandbox: mantiene i dati in RAM senza errori
+                    }
+                },
+                remove(key) {
+                    delete ramStorage[key];
+                    try {
+                        window.localStorage.removeItem(key);
+                    } catch (e) {
+                        // Ignora
+                    }
+                }
             };
-        }
-// ... existing code ... -->
-        // 1. Render Dashboard
-        function renderDashboard(stats) {
-            document.getElementById('hero-laude-val').textContent = appState.laudeValue;
 
-            // Aggiorna stile selettore rapido (/30 | /110 | Entrambi)
-            const scale = appState.gradeScale || 'both';
-            ['both', '30', '110'].forEach(mode => {
-                const btn = document.getElementById(`scale-btn-${mode}`);
-                if (!btn) return;
-                if (mode === scale) {
-                    btn.className = 'scale-toggle-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-white text-indigo-700 shadow-xs transition';
+            // 2. STATO APPLICAZIONE (Inizializzato vuoto di default)
+            let state = {
+                theme: 'light',
+                gradeScale: 'both', // 'both' | '30' | '110'
+                laudeValue: 30,
+                targetCfu: 120,
+                thesisPoints: 0,
+                sortDesc: true,
+                exams: [],
+                appeals: []
+            };
+
+            let pendingConfirmAction = null;
+            let toastTimer = null;
+
+            function loadState() {
+                const raw = SafeStorage.get(STORAGE_KEY);
+                if (raw) {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            state = {
+                                ...state,
+                                ...parsed,
+                                exams: Array.isArray(parsed.exams) ? parsed.exams : [],
+                                appeals: Array.isArray(parsed.appeals) ? parsed.appeals : []
+                            };
+                        }
+                    } catch (e) {
+                        // Stato corrotto: mantieni default
+                    }
+                }
+            }
+
+            function saveState() {
+                SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+            }
+
+            // 3. UTILITY
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str == null ? '' : String(str);
+                return div.innerHTML;
+            }
+
+            function todayISO() {
+                const d = new Date();
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+
+            function formatDateIT(iso, withYear = true) {
+                if (!iso) return '';
+                const parts = iso.split('-');
+                if (parts.length !== 3) return iso;
+                const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+                const d = parseInt(parts[2], 10);
+                const m = months[parseInt(parts[1], 10) - 1] || '';
+                return withYear ? `${d} ${m} ${parts[0]}` : `${d} ${m}`;
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+            }
+
+            function getGradeColor(grade) {
+                if (grade === 'IDONEO') return '#64748b';
+                const num = grade === '30L' ? 31 : parseInt(grade, 10);
+                if (num <= 20) return '#ef4444';
+                if (num <= 23) return '#f97316';
+                if (num <= 26) return '#eab308';
+                if (num <= 28) return '#84cc16';
+                return '#10b981';
+            }
+
+            function getNumericGrade(grade) {
+                if (grade === 'IDONEO') return null;
+                if (grade === '30L') return Number(state.laudeValue) || 30;
+                const n = Number(grade);
+                return isNaN(n) ? null : n;
+            }
+
+            function getCountdownInfo(dateStr) {
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const target = new Date(y, m - 1, d);
+                target.setHours(0, 0, 0, 0);
+                const diff = Math.round((target - now) / 86400000);
+
+                if (diff === 0) return { days: 0, text: 'Oggi!', cls: 'cd-today' };
+                if (diff === 1) return { days: 1, text: 'Domani', cls: 'cd-soon' };
+                if (diff > 1 && diff <= 7) return { days: diff, text: `Tra ${diff} giorni`, cls: 'cd-soon' };
+                if (diff > 7) return { days: diff, text: `Tra ${diff} giorni`, cls: 'cd-future' };
+                const abs = Math.abs(diff);
+                return { days: diff, text: abs === 1 ? 'Passato da 1 giorno' : `Passato da ${abs} giorni`, cls: 'cd-past' };
+            }
+
+            function calcStats() {
+                let weightedSum = 0;
+                let gradedCfu = 0;
+                let totalCfu = 0;
+                let arithSum = 0;
+                let gradedCount = 0;
+
+                state.exams.forEach(ex => {
+                    const cfu = parseInt(ex.cfu, 10) || 0;
+                    totalCfu += cfu;
+                    const g = getNumericGrade(ex.grade);
+                    if (g !== null) {
+                        weightedSum += g * cfu;
+                        gradedCfu += cfu;
+                        arithSum += g;
+                        gradedCount++;
+                    }
+                });
+
+                const w30 = gradedCfu > 0 ? weightedSum / gradedCfu : null;
+                const a30 = gradedCount > 0 ? arithSum / gradedCount : null;
+                const w110 = w30 !== null ? (w30 * 110) / 30 : null;
+                const a110 = a30 !== null ? (a30 * 110) / 30 : null;
+
+                return { w30, w110, a30, a110, weightedSum, gradedCfu, totalCfu };
+            }
+
+            // 4. TEMA & NAVIGAZIONE
+            function applyTheme() {
+                const isDark = state.theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+                document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+            }
+
+            function switchTab(tabName) {
+                document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+                const target = document.getElementById(`view-${tabName}`);
+                if (target) target.classList.add('active');
+
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.tab === tabName);
+                });
+
+                const titles = {
+                    home: 'Panoramica',
+                    libretto: 'Libretto Voti',
+                    appeals: 'Appelli & Countdown',
+                    settings: 'Simula & Opzioni'
+                };
+                document.getElementById('header-title').textContent = titles[tabName] || 'Libretto';
+                renderAll();
+            }
+
+            // 5. MODALI
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('open');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('open');
+            }
+
+            function askConfirm(title, message, onConfirm) {
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                pendingConfirmAction = onConfirm;
+                openModal('modal-confirm');
+            }
+
+            // 6. RENDERING
+            function renderAll() {
+                const stats = calcStats();
+                document.getElementById('header-sub').textContent = `Obiettivo • ${state.targetCfu} CFU`;
+
+                renderHome(stats);
+                renderLibretto();
+                renderAppeals();
+                renderSettings(stats);
+                updateNavDot();
+            }
+
+            function renderHome(stats) {
+                // Banner esempi se completamente vuoto
+                const isEmpty = state.exams.length === 0 && state.appeals.length === 0;
+                document.getElementById('empty-welcome-banner').classList.toggle('hidden', !isEmpty);
+
+                document.getElementById('hero-laude-val').textContent = state.laudeValue;
+
+                // Selettore scala
+                document.querySelectorAll('.scale-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.scale === state.gradeScale);
+                });
+
+                const w30 = stats.w30 !== null ? stats.w30.toFixed(2) : '--';
+                const w110 = stats.w110 !== null ? stats.w110.toFixed(2) : '--';
+                const a30 = stats.a30 !== null ? stats.a30.toFixed(2) : '--';
+                const a110 = stats.a110 !== null ? stats.a110.toFixed(2) : '--';
+
+                document.getElementById('w-val-30').textContent = w30;
+                document.getElementById('w-val-110').textContent = w110;
+                document.getElementById('a-val-30').textContent = a30;
+                document.getElementById('a-val-110').textContent = a110;
+
+                const isBoth = state.gradeScale === 'both';
+                document.getElementById('w-both-box').classList.toggle('hidden', !isBoth);
+                document.getElementById('w-single-box').classList.toggle('hidden', isBoth);
+                document.getElementById('a-both-box').classList.toggle('hidden', !isBoth);
+                document.getElementById('a-single-box').classList.toggle('hidden', isBoth);
+
+                if (!isBoth) {
+                    if (state.gradeScale === '30') {
+                        document.getElementById('w-single-val').textContent = w30;
+                        document.getElementById('w-single-unit').textContent = '/30';
+                        document.getElementById('w-single-alt').textContent = `Base laurea: ${w110} / 110`;
+                        document.getElementById('a-single-val').textContent = a30;
+                        document.getElementById('a-single-unit').textContent = '/30';
+                    } else {
+                        document.getElementById('w-single-val').textContent = w110;
+                        document.getElementById('w-single-unit').textContent = '/110';
+                        document.getElementById('w-single-alt').textContent = `Media esami: ${w30} / 30`;
+                        document.getElementById('a-single-val').textContent = a110;
+                        document.getElementById('a-single-unit').textContent = '/110';
+                    }
+                }
+
+                // Base di laurea + Punti tesi
+                document.getElementById('thesis-slider').value = state.thesisPoints;
+                document.getElementById('thesis-val-label').textContent = state.thesisPoints;
+                if (stats.w110 !== null) {
+                    document.getElementById('grad-base').textContent = stats.w110.toFixed(2);
+                    const finalScore = Math.round(stats.w110) + Number(state.thesisPoints);
+                    document.getElementById('grad-final').textContent = finalScore > 110 ? '110 e Lode' : `${finalScore} / 110`;
                 } else {
-                    btn.className = 'scale-toggle-btn px-2.5 py-1 rounded-lg text-[10px] font-bold text-indigo-100 hover:text-white transition';
+                    document.getElementById('grad-base').textContent = '--';
+                    document.getElementById('grad-final').textContent = '--';
                 }
-            });
 
-            const w30 = stats.weightedAvg !== null ? stats.weightedAvg.toFixed(2) : '--';
-            const w110 = stats.graduationBase !== null ? stats.graduationBase.toFixed(2) : '--';
-            const a30 = stats.arithmeticAvg !== null ? stats.arithmeticAvg.toFixed(2) : '--';
-            const a110 = stats.arithmeticBase110 !== null ? stats.arithmeticBase110.toFixed(2) : '--';
+                // CFU Progress
+                const target = Number(state.targetCfu) || 120;
+                const remaining = Math.max(0, target - stats.totalCfu);
+                const pct = Math.min(100, Math.round((stats.totalCfu / target) * 100));
+                document.getElementById('cfu-earned').textContent = stats.totalCfu;
+                document.getElementById('cfu-target-label').textContent = target;
+                document.getElementById('cfu-progress-fill').style.width = `${pct}%`;
+                document.getElementById('cfu-pct-label').textContent = `${pct}%`;
+                document.getElementById('cfu-remaining-label').textContent = remaining === 0
+                    ? 'Obiettivo CFU raggiunto!'
+                    : `Mancano ${remaining} CFU alla laurea`;
 
-            // Popola vista "Entrambi"
-            document.getElementById('weighted-average').textContent = w30;
-            document.getElementById('weighted-average-110').textContent = w110;
-            document.getElementById('arithmetic-average').textContent = a30;
-            document.getElementById('arithmetic-average-110').textContent = a110;
+                // Prossimo appello imminente
+                const nextBox = document.getElementById('home-next-appeal');
+                const upcoming = [...state.appeals]
+                    .sort((a, b) => new Date(a.date) - new Date(b.date))
+                    .find(a => getCountdownInfo(a.date).days >= 0);
 
-            // Alterna vista "Entrambi" vs "Singola" (/30 o /110)
-            const wBothEl = document.getElementById('weighted-both-view');
-            const wSingleEl = document.getElementById('weighted-single-view');
-            const aBothEl = document.getElementById('arith-both-view');
-            const aSingleEl = document.getElementById('arith-single-view');
-
-            if (scale === 'both') {
-                wBothEl.classList.remove('hidden');
-                wSingleEl.classList.add('hidden');
-                aBothEl.classList.remove('hidden');
-                aSingleEl.classList.add('hidden');
-            } else {
-                wBothEl.classList.add('hidden');
-                wSingleEl.classList.remove('hidden');
-                aBothEl.classList.add('hidden');
-                aSingleEl.classList.remove('hidden');
-
-                if (scale === '30') {
-                    document.getElementById('weighted-single-val').textContent = w30;
-                    document.getElementById('weighted-single-unit').textContent = '/ 30';
-                    document.getElementById('weighted-single-sub').textContent = `Base laurea: ${w110} / 110`;
-                    document.getElementById('arithmetic-single-val').textContent = a30;
-                    document.getElementById('arithmetic-single-unit').textContent = '/ 30';
+                if (!upcoming) {
+                    nextBox.innerHTML = `<p style="font-size:12px;color:var(--text-secondary);text-align:center;padding:8px 0">Nessun appello futuro in programma.</p>`;
                 } else {
-                    document.getElementById('weighted-single-val').textContent = w110;
-                    document.getElementById('weighted-single-unit').textContent = '/ 110';
-                    document.getElementById('weighted-single-sub').textContent = `Media esami: ${w30} / 30`;
-                    document.getElementById('arithmetic-single-val').textContent = a110;
-                    document.getElementById('arithmetic-single-unit').textContent = '/ 110';
-                }
-            }
-
-            // Voto di Laurea
-            const slider = document.getElementById('thesis-points-slider');
-            slider.value = appState.thesisPoints;
-            document.getElementById('thesis-points-label').textContent = appState.thesisPoints;
-// ... existing code ... -->
-        function updateThesisPoints(val) {
-            appState.thesisPoints = parseInt(val) || 0;
-            saveState();
-            renderDashboard(calculateStats());
-        }
-
-        function setGradeScale(mode) {
-            appState.gradeScale = mode;
-            saveState();
-            renderDashboard(calculateStats());
-        }
-
-        // 2. Render Grafico Andamento Voti (SVG Leggero)
-// ... existing code ... -->
-            const newWeightedAvg = (currentSum + numericGrade * simCfu) / (currentCfu + simCfu);
-            const newGradBase = (newWeightedAvg * 110) / 30;
-
-            document.getElementById('sim-new-avg').textContent = newWeightedAvg.toFixed(2);
-            document.getElementById('sim-new-grad').textContent = newGradBase.toFixed(2);
-
-            const diffEl = document.getElementById('sim-diff-avg');
-            const diffGradEl = document.getElementById('sim-diff-grad');
-            if (stats.weightedAvg !== null && stats.graduationBase !== null) {
-                const diff30 = newWeightedAvg - stats.weightedAvg;
-                const sign30 = diff30 >= 0 ? '+' : '';
-                diffEl.textContent = `${sign30}${diff30.toFixed(2)}`;
-                diffEl.className = diff30 >= 0
-                    ? 'inline-block mt-0.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400'
-                    : 'inline-block mt-0.5 text-xs font-extrabold text-rose-600 dark:text-rose-400';
-
-                const diff110 = newGradBase - stats.graduationBase;
-                const sign110 = diff110 >= 0 ? '+' : '';
-                diffGradEl.textContent = `${sign110}${diff110.toFixed(2)}`;
-                diffGradEl.className = diff110 >= 0
-                    ? 'inline-block mt-0.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400'
-                    : 'inline-block mt-0.5 text-xs font-extrabold text-rose-600 dark:text-rose-400';
-            } else {
-                diffEl.textContent = 'Nuova';
-                diffEl.className = 'inline-block mt-0.5 text-xs font-extrabold text-indigo-600';
-                diffGradEl.textContent = 'Nuova';
-                diffGradEl.className = 'inline-block mt-0.5 text-xs font-extrabold text-indigo-600';
-            }
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                showToast('Errore nel salvataggio locale', 'error');
-            }
-        }
-
-        // --- TEMA CHIARO / SCURO ---
-        function toggleTheme() {
-            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
-            applyTheme(appState.theme);
-            saveState();
-            renderChart(); // Ridisegna il grafico adattando i colori al tema
-        }
-
-        function applyTheme(theme) {
-            const html = document.documentElement;
-            const icon = document.getElementById('theme-icon');
-            if (theme === 'dark') {
-                html.classList.add('dark');
-                icon.className = 'fa-solid fa-sun text-amber-400 text-base';
-            } else {
-                html.classList.remove('dark');
-                icon.className = 'fa-solid fa-moon text-slate-600 text-base';
-            }
-        }
-
-        // --- NAVIGAZIONE SCHEDE ---
-        function switchTab(tabName) {
-            currentTab = tabName;
-            ['dashboard', 'libretto', 'exams-calendar', 'settings'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`nav-${t}`);
-                btn.classList.remove('text-indigo-600', 'dark:text-indigo-400');
-                btn.classList.add('text-slate-400', 'dark:text-slate-500');
-            });
-
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`nav-${tabName}`);
-            activeBtn.classList.remove('text-slate-400', 'dark:text-slate-500');
-            activeBtn.classList.add('text-indigo-600', 'dark:text-indigo-400');
-
-            const titles = {
-                'dashboard': 'Panoramica',
-                'libretto': 'Libretto Voti',
-                'exams-calendar': 'Appelli & Countdown',
-                'settings': 'Simulatore & Opzioni'
-            };
-            document.getElementById('header-title').textContent = titles[tabName];
-            renderAll();
-        }
-
-        // --- CALCOLI UNIVERSITARI ---
-        function getNumericGrade(gradeStr) {
-            if (gradeStr === 'IDONEO') return null;
-            if (gradeStr === '30L') return parseFloat(appState.laudeValue) || 30;
-            return parseFloat(gradeStr);
-        }
-
-        function calculateStats() {
-            let totalWeightedSum = 0;
-            let gradedCfu = 0;
-            let totalEarnedCfu = 0;
-            let simpleSum = 0;
-            let gradedCount = 0;
-
-            appState.exams.forEach(exam => {
-                const cfu = parseInt(exam.cfu) || 0;
-                totalEarnedCfu += cfu;
-
-                const numGrade = getNumericGrade(exam.grade);
-                if (numGrade !== null && !isNaN(numGrade)) {
-                    totalWeightedSum += numGrade * cfu;
-                    gradedCfu += cfu;
-                    simpleSum += numGrade;
-                    gradedCount++;
-                }
-            });
-
-            const weightedAvg = gradedCfu > 0 ? (totalWeightedSum / gradedCfu) : null;
-            const arithmeticAvg = gradedCount > 0 ? (simpleSum / gradedCount) : null;
-            const graduationBase = weightedAvg !== null ? (weightedAvg * 110) / 30 : null;
-
-            return {
-                weightedAvg,
-                arithmeticAvg,
-                graduationBase,
-                gradedCfu,
-                totalEarnedCfu,
-                examsCount: appState.exams.length
-            };
-        }
-
-        // --- SCALA CROMATICA QUALITÀ DEL VOTO (ROSSO -> VERDE) ---
-        function getGradeColorTheme(gradeStr) {
-            if (gradeStr === 'IDONEO') {
-                return {
-                    badge: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800',
-                    bar: 'bg-sky-500',
-                    hex: '#0ea5e9',
-                    label: 'Idoneità'
-                };
-            }
-            const val = gradeStr === '30L' ? 31 : parseInt(gradeStr);
-            if (val <= 20) {
-                return {
-                    badge: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-900',
-                    bar: 'bg-red-500',
-                    hex: '#ef4444',
-                    label: 'Sufficiente'
-                };
-            }
-            if (val <= 23) {
-                return {
-                    badge: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/80 dark:text-orange-300 dark:border-orange-900',
-                    bar: 'bg-orange-500',
-                    hex: '#f97316',
-                    label: 'Discreto'
-                };
-            }
-            if (val <= 26) {
-                return {
-                    badge: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-900',
-                    bar: 'bg-amber-500',
-                    hex: '#f59e0b',
-                    label: 'Buono'
-                };
-            }
-            if (val <= 28) {
-                return {
-                    badge: 'bg-lime-100 text-lime-800 border-lime-200 dark:bg-lime-950/80 dark:text-lime-300 dark:border-lime-900',
-                    bar: 'bg-lime-500',
-                    hex: '#84cc16',
-                    label: 'Ottimo'
-                };
-            }
-            return {
-                badge: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-900',
-                bar: 'bg-emerald-500',
-                hex: '#10b981',
-                label: gradeStr === '30L' ? 'Eccellente' : 'Eccellente'
-            };
-        }
-
-        // --- CALCOLO COUNTDOWN GIORNI APPELLO ---
-        function getDaysCountdown(dateStr) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const target = new Date(y, m - 1, d);
-            target.setHours(0, 0, 0, 0);
-
-            const diffTime = target - today;
-            const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-
-            if (diffDays < 0) {
-                const abs = Math.abs(diffDays);
-                return {
-                    days: diffDays,
-                    text: abs === 1 ? 'Ieri' : `Passato da ${abs} gg`,
-                    badgeClass: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
-                    urgent: false
-                };
-            }
-            if (diffDays === 0) {
-                return {
-                    days: 0,
-                    text: 'OGGI!',
-                    badgeClass: 'bg-rose-600 text-white animate-pulse shadow-sm shadow-rose-500/40',
-                    urgent: true
-                };
-            }
-            if (diffDays === 1) {
-                return {
-                    days: 1,
-                    text: 'Domani!',
-                    badgeClass: 'bg-amber-500 text-white shadow-sm shadow-amber-500/30',
-                    urgent: true
-                };
-            }
-            if (diffDays <= 7) {
-                return {
-                    days: diffDays,
-                    text: `Mancano ${diffDays} giorni`,
-                    badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300',
-                    urgent: true
-                };
-            }
-            return {
-                days: diffDays,
-                text: `Mancano ${diffDays} giorni`,
-                badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300',
-                urgent: false
-            };
-        }
-
-        // --- RENDERING COMPLETO ---
-        function renderAll() {
-            const stats = calculateStats();
-            
-            // Header subtitle & Demo banner
-            document.getElementById('header-subtitle').textContent = `Obiettivo • ${appState.targetCfu} CFU`;
-            const demoBanner = document.getElementById('demo-banner');
-            if (appState.isDemo) demoBanner.classList.remove('hidden');
-            else demoBanner.classList.add('hidden');
-
-            renderDashboard(stats);
-            renderLibretto();
-            renderAppeals();
-            renderSettingsUI();
-            runSimulator();
-            updateAppealsBadge();
-        }
-
-        // 1. Render Dashboard
-        function renderDashboard(stats) {
-            document.getElementById('hero-laude-val').textContent = appState.laudeValue;
-            document.getElementById('weighted-average').textContent = stats.weightedAvg !== null ? stats.weightedAvg.toFixed(2) : '--';
-            document.getElementById('arithmetic-average').textContent = stats.arithmeticAvg !== null ? stats.arithmeticAvg.toFixed(2) : '--';
-
-            // Voto di Laurea
-            const slider = document.getElementById('thesis-points-slider');
-            slider.value = appState.thesisPoints;
-            document.getElementById('thesis-points-label').textContent = appState.thesisPoints;
-
-            if (stats.graduationBase !== null) {
-                document.getElementById('graduation-base').textContent = stats.graduationBase.toFixed(2);
-                const finalRaw = Math.round(stats.graduationBase) + parseInt(appState.thesisPoints);
-                const finalDisplay = finalRaw > 110 ? '110 e Lode' : `${finalRaw} / 110`;
-                document.getElementById('graduation-final').textContent = finalDisplay;
-            } else {
-                document.getElementById('graduation-base').textContent = '--';
-                document.getElementById('graduation-final').textContent = '--';
-            }
-
-            // Avanzamento CFU
-            const target = appState.targetCfu || 120;
-            const earned = stats.totalEarnedCfu;
-            const remaining = Math.max(0, target - earned);
-            const pct = Math.min(100, Math.round((earned / target) * 100));
-
-            document.getElementById('cfu-earned').textContent = earned;
-            document.getElementById('cfu-target-display').textContent = target;
-            document.getElementById('cfu-progress-bar').style.width = `${pct}%`;
-            document.getElementById('cfu-percentage').textContent = `${pct}%`;
-            document.getElementById('exams-passed-count').textContent = `${stats.examsCount} ${stats.examsCount === 1 ? 'esame superato' : 'esami superati'}`;
-            document.getElementById('cfu-remaining-text').textContent = remaining === 0 ? 'Obiettivo CFU raggiunto! 🎓' : `Mancano ${remaining} CFU alla laurea`;
-
-            // Prossimi Appelli (max 3)
-            const upcomingContainer = document.getElementById('dash-upcoming-exams');
-            const sortedAppeals = [...appState.appeals].sort((a, b) => new Date(a.date) - new Date(b.date)).slice(0, 3);
-
-            if (sortedAppeals.length === 0) {
-                upcomingContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Nessun appello in programma. Aggiungilo nella scheda Appelli!</p>`;
-            } else {
-                upcomingContainer.innerHTML = sortedAppeals.map(app => {
-                    const cd = getDaysCountdown(app.date);
-                    return `
-                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
-                            <div class="min-w-0 pr-2">
-                                <p class="text-sm font-bold text-slate-800 dark:text-white truncate">${escapeHtml(app.name)}</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                                    ${formatDateItalian(app.date)} • ${app.cfu} CFU
-                                    ${app.booked ? '<span class="text-emerald-600 dark:text-emerald-400 font-bold ml-1">• Prenotato</span>' : ''}
-                                </p>
+                    const cd = getCountdownInfo(upcoming.date);
+                    nextBox.innerHTML = `
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-subtle);padding:12px;border-radius:14px">
+                            <div style="min-width:0">
+                                <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(upcoming.name)}</div>
+                                <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">
+                                    ${formatDateIT(upcoming.date)} • ${upcoming.cfu} CFU${upcoming.booked ? ' • Prenotato' : ''}
+                                </div>
                             </div>
-                            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap ${cd.badgeClass}">
-                                ${cd.text}
-                            </span>
+                            <span class="countdown-badge ${cd.cls}" style="white-space:nowrap">${cd.text}</span>
+                        </div>
+                    `;
+                }
+
+                renderChart();
+            }
+
+            function renderChart() {
+                const container = document.getElementById('grades-chart');
+                const graded = [...state.exams]
+                    .filter(e => e.grade !== 'IDONEO')
+                    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                if (graded.length < 2) {
+                    container.innerHTML = `<p style="font-size:12px;color:var(--text-secondary);text-align:center;padding:0 12px">Inserisci almeno 2 esami con voto numerico per visualizzare il grafico.</p>`;
+                    return;
+                }
+
+                const W = 340, H = 155, pL = 26, pR = 16, pT = 18, pB = 20;
+                const plotW = W - pL - pR;
+                const plotH = H - pT - pB;
+                const minV = 17.5;
+                const maxV = Math.max(30.5, Number(state.laudeValue) + 0.5);
+                const isDark = state.theme === 'dark';
+                const gridCol = isDark ? '#1f2937' : '#e2e8f0';
+                const txtCol = isDark ? '#94a3b8' : '#64748b';
+
+                const pts = graded.map((ex, i) => {
+                    const val = getNumericGrade(ex.grade);
+                    const x = pL + (i / (graded.length - 1)) * plotW;
+                    const y = pT + plotH - ((val - minV) / (maxV - minV)) * plotH;
+                    return { x, y, label: ex.grade, color: getGradeColor(ex.grade) };
+                });
+
+                const lineStr = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+                const areaStr = `${pts[0].x.toFixed(1)},${pT + plotH} ${lineStr} ${pts[pts.length - 1].x.toFixed(1)},${pT + plotH}`;
+
+                const refs = [18, 24, 30].map(v => {
+                    const y = pT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+                    return `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="${gridCol}" stroke-dasharray="3,3" stroke-width="1"/>
+                            <text x="${pL - 6}" y="${y + 3}" text-anchor="end" fill="${txtCol}" font-size="9" font-weight="700">${v}</text>`;
+                }).join('');
+
+                const dots = pts.map(p => `
+                    <circle cx="${p.x}" cy="${p.y}" r="4.8" fill="${p.color}" stroke="${isDark ? '#111827' : '#ffffff'}" stroke-width="2"/>
+                    <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="${isDark ? '#f8fafc' : '#0f172a'}" font-size="9" font-weight="800">${p.label}</text>
+                `).join('');
+
+                container.innerHTML = `
+                    <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="overflow:visible">
+                        <defs>
+                            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.25"/>
+                                <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        ${refs}
+                        <polygon points="${areaStr}" fill="url(#areaGrad)"/>
+                        <polyline points="${lineStr}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        ${dots}
+                    </svg>
+                `;
+            }
+
+            function renderLibretto() {
+                document.getElementById('sort-exams-label').textContent = state.sortDesc ? 'Più recenti' : 'Meno recenti';
+                const list = document.getElementById('libretto-list');
+
+                if (state.exams.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <h4>Nessun esame nel libretto</h4>
+                            <p>Tocca "+ Aggiungi Esame" per inserire il tuo primo voto.</p>
+                        </div>`;
+                    return;
+                }
+
+                const sorted = [...state.exams].sort((a, b) => {
+                    const diff = new Date(a.date) - new Date(b.date);
+                    return state.sortDesc ? -diff : diff;
+                });
+
+                list.innerHTML = sorted.map(ex => {
+                    const col = getGradeColor(ex.grade);
+                    const badgeTxt = ex.grade === 'IDONEO' ? 'ID' : ex.grade;
+                    return `
+                        <div class="exam-card">
+                            <div class="exam-stripe" style="background:${col}"></div>
+                            <div class="exam-info">
+                                <div class="exam-meta">
+                                    <span>${formatDateIT(ex.date)}</span>
+                                    <span class="cfu-tag">${ex.cfu} CFU</span>
+                                </div>
+                                <div class="exam-name">${escapeHtml(ex.name)}</div>
+                            </div>
+                            <div class="exam-right">
+                                <div class="grade-badge" style="background:${col}">${badgeTxt}</div>
+                                <div class="mini-actions">
+                                    <button type="button" class="mini-btn" data-edit-exam="${ex.id}" aria-label="Modifica">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    </button>
+                                    <button type="button" class="mini-btn del" data-del-exam="${ex.id}" aria-label="Elimina">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     `;
                 }).join('');
             }
 
-            renderChart();
-        }
+            function renderAppeals() {
+                const list = document.getElementById('appeals-list');
+                if (state.appeals.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <h4>Nessun appello salvato</h4>
+                            <p>Aggiungi la data del prossimo esame per vedere quanti giorni mancano.</p>
+                        </div>`;
+                    return;
+                }
 
-        function updateThesisPoints(val) {
-            appState.thesisPoints = parseInt(val) || 0;
-            saveState();
-            renderDashboard(calculateStats());
-        }
+                const sorted = [...state.appeals].sort((a, b) => new Date(a.date) - new Date(b.date));
 
-        // 2. Render Grafico Andamento Voti (SVG Leggero)
-        function renderChart() {
-            const container = document.getElementById('grades-chart-container');
-            // Prendi solo gli esami con voto numerico ordinati cronologicamente (dal più vecchio al più recente)
-            const gradedExams = [...appState.exams]
-                .filter(e => e.grade !== 'IDONEO')
-                .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-            if (gradedExams.length < 2) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center px-4">Registra almeno 2 esami con voto per visualizzare il grafico dell'andamento.</p>`;
-                return;
-            }
-
-            const width = 340;
-            const height = 160;
-            const padLeft = 26;
-            const padRight = 16;
-            const padTop = 18;
-            const padBottom = 24;
-            const plotW = width - padLeft - padRight;
-            const plotH = height - padTop - padBottom;
-
-            const minVal = 17.5;
-            const maxVal = Math.max(30.5, parseFloat(appState.laudeValue) + 0.5);
-
-            const isDark = appState.theme === 'dark';
-            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
-            const textColor = isDark ? '#64748b' : '#94a3b8';
-
-            // Calcola coordinate punti
-            const points = gradedExams.map((exam, idx) => {
-                const val = getNumericGrade(exam.grade);
-                const x = padLeft + (idx / (gradedExams.length - 1)) * plotW;
-                const y = padTop + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
-                const color = getGradeColorTheme(exam.grade).hex;
-                return { x, y, val, label: exam.grade, name: exam.name, color };
-            });
-
-            const polylinePoints = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-            const areaPoints = `${points[0].x.toFixed(1)},${padTop + plotH} ${polylinePoints} ${points[points.length - 1].x.toFixed(1)},${padTop + plotH}`;
-
-            // Linee guida orizzontali (18, 24, 30)
-            const refLines = [18, 24, 30].map(v => {
-                const y = padTop + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
-                return `
-                    <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="${gridColor}" stroke-width="1.2" stroke-dasharray="3,3" />
-                    <text x="${padLeft - 6}" y="${y + 3}" text-anchor="end" fill="${textColor}" font-size="9" font-weight="700">${v}</text>
-                `;
-            }).join('');
-
-            // Pallini e etichette voto
-            const dots = points.map(p => `
-                <circle cx="${p.x}" cy="${p.y}" r="5" fill="${p.color}" stroke="${isDark ? '#0f172a' : '#ffffff'}" stroke-width="2" />
-                <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="${isDark ? '#e2e8f0' : '#334155'}" font-size="9.5" font-weight="800">${p.label}</text>
-            `).join('');
-
-            container.innerHTML = `
-                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
-                    <defs>
-                        <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#6366f1" stop-opacity="0.28" />
-                            <stop offset="100%" stop-color="#6366f1" stop-opacity="0.0" />
-                        </linearGradient>
-                    </defs>
-                    ${refLines}
-                    <polygon points="${areaPoints}" fill="url(#chartAreaGrad)" />
-                    <polyline fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
-                    ${dots}
-                </svg>
-            `;
-        }
-
-        // 3. Render Libretto (Ordinato per Data + Scala Cromatica)
-        function renderLibretto() {
-            const container = document.getElementById('libretto-list');
-            const sortLabel = document.getElementById('sort-label');
-            const sortIcon = document.querySelector('#btn-sort-libretto i');
-
-            sortLabel.textContent = appState.sortDesc ? 'Più recenti' : 'Meno recenti';
-            sortIcon.className = appState.sortDesc 
-                ? 'fa-solid fa-arrow-down-wide-short text-indigo-500' 
-                : 'fa-solid fa-arrow-up-short-wide text-indigo-500';
-
-            if (appState.exams.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 flex items-center justify-center mx-auto mb-3 text-xl">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <h4 class="font-bold text-base">Nessun esame registrato</h4>
-                        <p class="text-xs text-slate-500 mt-1">Tocca "+ Registra Esame" per aggiungere i voti del tuo libretto.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const sortedExams = [...appState.exams].sort((a, b) => {
-                const diff = new Date(a.date) - new Date(b.date);
-                return appState.sortDesc ? -diff : diff;
-            });
-
-            container.innerHTML = sortedExams.map(exam => {
-                const theme = getGradeColorTheme(exam.grade);
-                const gradeDisplay = exam.grade === 'IDONEO' ? 'ID' : exam.grade;
-
-                return `
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3 relative overflow-hidden">
-                        <!-- Barra laterale colorata in base alla qualità del voto -->
-                        <div class="absolute left-0 top-0 bottom-0 w-1.5 ${theme.bar}"></div>
-
-                        <div class="pl-2 min-w-0 flex-1">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-[11px] font-bold text-slate-400">
-                                    <i class="fa-regular fa-calendar mr-1"></i>${formatDateItalian(exam.date, true)}
-                                </span>
-                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                    ${exam.cfu} CFU
-                                </span>
-                            </div>
-                            <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${escapeHtml(exam.name)}</h4>
-                            <p class="text-[10px] font-semibold text-slate-400 mt-0.5">${theme.label}</p>
-                        </div>
-
-                        <div class="flex items-center gap-2 flex-shrink-0">
-                            <!-- Badge Voto Colorato -->
-                            <div class="w-12 h-12 rounded-2xl border flex items-center justify-center font-black text-base ${theme.badge}">
-                                ${gradeDisplay}
-                            </div>
-
-                            <!-- Azioni Modifica / Elimina -->
-                            <div class="flex flex-col gap-1">
-                                <button onclick="openEditExamModal('${exam.id}')" aria-label="Modifica esame" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 flex items-center justify-center text-xs transition">
-                                    <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button onclick="deleteExam('${exam.id}')" aria-label="Elimina esame" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs transition">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function toggleLibrettoSort() {
-            appState.sortDesc = !appState.sortDesc;
-            saveState();
-            renderLibretto();
-        }
-
-        // 4. Render Appelli (Countdown Esami)
-        function renderAppeals() {
-            const container = document.getElementById('appeals-list');
-
-            if (appState.appeals.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 flex items-center justify-center mx-auto mb-3 text-xl">
-                            <i class="fa-solid fa-calendar-check"></i>
-                        </div>
-                        <h4 class="font-bold text-base">Nessun appello in programma</h4>
-                        <p class="text-xs text-slate-500 mt-1">Segna la data del prossimo esame per attivare il countdown dei giorni.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const sortedAppeals = [...appState.appeals].sort((a, b) => new Date(a.date) - new Date(b.date));
-
-            container.innerHTML = sortedAppeals.map(app => {
-                const cd = getDaysCountdown(app.date);
-
-                return `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap mb-1">
-                                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl ${cd.badgeClass}">
-                                        <i class="fa-regular fa-clock mr-1"></i>${cd.text}
-                                    </span>
-                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                        ${app.cfu} CFU
-                                    </span>
+                list.innerHTML = sorted.map(ap => {
+                    const cd = getCountdownInfo(ap.date);
+                    return `
+                        <div class="appeal-card">
+                            <div class="appeal-top">
+                                <div style="min-width:0">
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+                                        <span class="countdown-badge ${cd.cls}">${cd.text}</span>
+                                        <span class="cfu-tag">${ap.cfu} CFU</span>
+                                    </div>
+                                    <div class="exam-name">${escapeHtml(ap.name)}</div>
+                                    <div style="font-size:12px;color:var(--text-secondary);margin-top:3px">
+                                        ${formatDateIT(ap.date)}${ap.time ? ` • ore ${escapeHtml(ap.time)}` : ''}${ap.room ? ` • ${escapeHtml(ap.room)}` : ''}
+                                    </div>
                                 </div>
-                                <h4 class="font-extrabold text-base text-slate-900 dark:text-white mt-1.5">${escapeHtml(app.name)}</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                    <i class="fa-regular fa-calendar mr-1 text-indigo-500"></i>${formatDateItalian(app.date, true)}
-                                    ${app.time ? ` • ore ${app.time}` : ''}
-                                    ${app.room ? ` • ${escapeHtml(app.room)}` : ''}
-                                </p>
+                                <div class="mini-actions">
+                                    <button type="button" class="mini-btn" data-edit-appeal="${ap.id}" aria-label="Modifica">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    </button>
+                                    <button type="button" class="mini-btn del" data-del-appeal="${ap.id}" aria-label="Elimina">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    </button>
+                                </div>
                             </div>
-
-                            <div class="flex gap-1">
-                                <button onclick="openEditAppealModal('${app.id}')" aria-label="Modifica appello" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 flex items-center justify-center text-xs transition">
-                                    <i class="fa-solid fa-pen"></i>
+                            <div class="appeal-footer">
+                                <button type="button" class="booked-toggle ${ap.booked ? 'is-booked' : ''}" data-toggle-booked="${ap.id}">
+                                    ${ap.booked ? '✓ Prenotato' : '○ Da prenotare'}
                                 </button>
-                                <button onclick="deleteAppeal('${app.id}')" aria-label="Elimina appello" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs transition">
-                                    <i class="fa-solid fa-trash-can"></i>
+                                <button type="button" class="btn btn-primary btn-sm" data-promote-appeal="${ap.id}">
+                                    Registra esito
                                 </button>
                             </div>
                         </div>
-
-                        <!-- Footer Card Appello: Stato Prenotazione & Bottone Registra Esito -->
-                        <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                            <button onclick="toggleAppealBooked('${app.id}')" class="text-xs font-bold flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition ${app.booked ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
-                                <i class="fa-solid ${app.booked ? 'fa-circle-check' : 'fa-circle'}"></i>
-                                <span>${app.booked ? 'Prenotato' : 'Da prenotare'}</span>
-                            </button>
-
-                            <button onclick="promoteAppealToExam('${app.id}')" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-graduation-cap"></i> Registra esito
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function updateAppealsBadge() {
-            const badge = document.getElementById('appeals-badge');
-            const hasUpcoming = appState.appeals.some(a => getDaysCountdown(a.date).days >= 0);
-            if (hasUpcoming) badge.classList.remove('hidden');
-            else badge.classList.add('hidden');
-        }
-
-        // --- SIMULATORE & IMPOSTAZIONI ---
-        function runSimulator() {
-            const simCfu = parseInt(document.getElementById('sim-cfu-input').value) || 6;
-            const rawGrade = parseInt(document.getElementById('sim-grade-slider').value) || 27;
-            const gradeStr = rawGrade === 31 ? '30L' : String(rawGrade);
-            const numericGrade = rawGrade === 31 ? parseFloat(appState.laudeValue) : rawGrade;
-
-            // Aggiorna display voto ipotizzato
-            document.getElementById('sim-grade-display').textContent = gradeStr;
-            const theme = getGradeColorTheme(gradeStr);
-            const badgeEl = document.getElementById('sim-grade-badge');
-            badgeEl.textContent = theme.label;
-            badgeEl.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${theme.badge}`;
-
-            // Calcola media attuale e simulata
-            const stats = calculateStats();
-            let currentSum = 0;
-            let currentCfu = 0;
-            appState.exams.forEach(e => {
-                const g = getNumericGrade(e.grade);
-                if (g !== null) {
-                    currentSum += g * parseInt(e.cfu);
-                    currentCfu += parseInt(e.cfu);
-                }
-            });
-
-            const newWeightedAvg = (currentSum + numericGrade * simCfu) / (currentCfu + simCfu);
-            const newGradBase = (newWeightedAvg * 110) / 30;
-
-            document.getElementById('sim-new-avg').textContent = newWeightedAvg.toFixed(2);
-            document.getElementById('sim-new-grad').textContent = `${newGradBase.toFixed(2)} / 110`;
-
-            const diffEl = document.getElementById('sim-diff-avg');
-            if (stats.weightedAvg !== null) {
-                const diff = newWeightedAvg - stats.weightedAvg;
-                const sign = diff >= 0 ? '+' : '';
-                diffEl.textContent = `${sign}${diff.toFixed(2)}`;
-                diffEl.className = diff >= 0 ? 'text-xs font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-xs font-extrabold text-rose-600 dark:text-rose-400';
-            } else {
-                diffEl.textContent = 'Nuova';
-                diffEl.className = 'text-xs font-extrabold text-indigo-600';
-            }
-        }
-
-        function renderSettingsUI() {
-            // Evidenzia preset 30L attivo
-            document.querySelectorAll('.laude-preset').forEach(btn => {
-                btn.className = 'laude-preset py-2.5 rounded-xl font-bold text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
-            });
-            const activeLaudeBtn = document.getElementById(`laude-btn-${appState.laudeValue}`);
-            const customLaudeInput = document.getElementById('custom-laude-input');
-            if (activeLaudeBtn) {
-                activeLaudeBtn.className = 'laude-preset py-2.5 rounded-xl font-extrabold text-xs border border-indigo-600 bg-indigo-600 text-white shadow-sm transition';
-                customLaudeInput.value = '';
-            } else {
-                customLaudeInput.value = appState.laudeValue;
+                    `;
+                }).join('');
             }
 
-            // Evidenzia preset CFU attivo
-            document.querySelectorAll('.cfu-preset').forEach(btn => {
-                btn.className = 'cfu-preset py-2.5 rounded-xl font-bold text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
-            });
-            const activeCfuBtn = document.getElementById(`cfu-btn-${appState.targetCfu}`);
-            const customCfuInput = document.getElementById('custom-cfu-input');
-            if (activeCfuBtn) {
-                activeCfuBtn.className = 'cfu-preset py-2.5 rounded-xl font-extrabold text-xs border border-indigo-600 bg-indigo-600 text-white shadow-sm transition';
-                customCfuInput.value = '';
-            } else {
-                customCfuInput.value = appState.targetCfu;
-            }
-        }
-
-        function setLaudeValue(val) {
-            if (isNaN(val) || val < 30 || val > 35) {
-                showToast('Inserisci un valore valido (es. 30 o 31)', 'error');
-                return;
-            }
-            appState.laudeValue = val;
-            saveState();
-            renderAll();
-            showToast(`Valore 30 e Lode impostato a ${val}`);
-        }
-
-        function setTargetCfu(val) {
-            if (isNaN(val) || val < 10) return;
-            appState.targetCfu = val;
-            saveState();
-            renderAll();
-            showToast(`Obiettivo impostato a ${val} CFU`);
-        }
-
-        // --- CRUD ESAMI LIBRETTO ---
-        function openAddExamModal() {
-            document.getElementById('modal-exam-title').textContent = 'Registra Esame';
-            document.getElementById('exam-edit-id').value = '';
-            document.getElementById('exam-from-appeal-id').value = '';
-            document.getElementById('exam-name-input').value = '';
-            document.getElementById('exam-cfu-input').value = '6';
-            document.getElementById('exam-grade-input').value = '28';
-            document.getElementById('exam-date-input').value = new Date().toISOString().split('T')[0];
-            openModal('modal-exam');
-        }
-
-        function openEditExamModal(examId) {
-            const exam = appState.exams.find(e => e.id === examId);
-            if (!exam) return;
-
-            document.getElementById('modal-exam-title').textContent = 'Modifica Esame';
-            document.getElementById('exam-edit-id').value = exam.id;
-            document.getElementById('exam-from-appeal-id').value = '';
-            document.getElementById('exam-name-input').value = exam.name;
-            document.getElementById('exam-cfu-input').value = exam.cfu;
-            document.getElementById('exam-grade-input').value = exam.grade;
-            document.getElementById('exam-date-input').value = exam.date;
-            openModal('modal-exam');
-        }
-
-        function handleSaveExam(e) {
-            e.preventDefault();
-            const editId = document.getElementById('exam-edit-id').value;
-            const fromAppealId = document.getElementById('exam-from-appeal-id').value;
-            const name = document.getElementById('exam-name-input').value.trim();
-            const cfu = parseInt(document.getElementById('exam-cfu-input').value);
-            const grade = document.getElementById('exam-grade-input').value;
-            const date = document.getElementById('exam-date-input').value;
-
-            if (!name || isNaN(cfu)) return;
-
-            appState.isDemo = false;
-
-            if (editId) {
-                const idx = appState.exams.findIndex(ex => ex.id === editId);
-                if (idx !== -1) {
-                    appState.exams[idx] = { ...appState.exams[idx], name, cfu, grade, date };
-                }
-                showToast('Esame aggiornato!');
-            } else {
-                appState.exams.push({
-                    id: 'exam_' + Date.now(),
-                    name,
-                    cfu,
-                    grade,
-                    date
+            function renderSettings(stats) {
+                // Evidenzia preset 30L
+                const customLaude = document.getElementById('custom-laude-input');
+                let matchedLaude = false;
+                document.querySelectorAll('.laude-btn').forEach(btn => {
+                    const isMatch = Number(btn.dataset.laude) === Number(state.laudeValue);
+                    btn.classList.toggle('active', isMatch);
+                    if (isMatch) matchedLaude = true;
                 });
-                // Se proveniva da un appello, rimuovilo dagli appelli futuri
-                if (fromAppealId) {
-                    appState.appeals = appState.appeals.filter(a => a.id !== fromAppealId);
-                }
-                showToast('Esame registrato nel libretto!');
-            }
+                customLaude.value = matchedLaude ? '' : state.laudeValue;
 
-            saveState();
-            closeAllModals();
-            renderAll();
-        }
-
-        function deleteExam(examId) {
-            appState.exams = appState.exams.filter(e => e.id !== examId);
-            saveState();
-            renderAll();
-            showToast('Esame rimosso dal libretto');
-        }
-
-        // --- CRUD APPELLI ---
-        function openAddAppealModal() {
-            document.getElementById('modal-appeal-title').textContent = "Nuovo Appello d'Esame";
-            document.getElementById('appeal-edit-id').value = '';
-            document.getElementById('appeal-name-input').value = '';
-            document.getElementById('appeal-cfu-input').value = '9';
-            document.getElementById('appeal-time-input').value = '';
-            document.getElementById('appeal-room-input').value = '';
-            document.getElementById('appeal-booked-input').checked = false;
-
-            const nextWeek = new Date();
-            nextWeek.setDate(nextWeek.getDate() + 14);
-            document.getElementById('appeal-date-input').value = nextWeek.toISOString().split('T')[0];
-
-            openModal('modal-appeal');
-        }
-
-        function openEditAppealModal(appealId) {
-            const app = appState.appeals.find(a => a.id === appealId);
-            if (!app) return;
-
-            document.getElementById('modal-appeal-title').textContent = 'Modifica Appello';
-            document.getElementById('appeal-edit-id').value = app.id;
-            document.getElementById('appeal-name-input').value = app.name;
-            document.getElementById('appeal-cfu-input').value = app.cfu;
-            document.getElementById('appeal-date-input').value = app.date;
-            document.getElementById('appeal-time-input').value = app.time || '';
-            document.getElementById('appeal-room-input').value = app.room || '';
-            document.getElementById('appeal-booked-input').checked = !!app.booked;
-            openModal('modal-appeal');
-        }
-
-        function handleSaveAppeal(e) {
-            e.preventDefault();
-            const editId = document.getElementById('appeal-edit-id').value;
-            const name = document.getElementById('appeal-name-input').value.trim();
-            const cfu = parseInt(document.getElementById('appeal-cfu-input').value);
-            const date = document.getElementById('appeal-date-input').value;
-            const time = document.getElementById('appeal-time-input').value;
-            const room = document.getElementById('appeal-room-input').value.trim();
-            const booked = document.getElementById('appeal-booked-input').checked;
-
-            if (!name || !date) return;
-
-            appState.isDemo = false;
-
-            if (editId) {
-                const idx = appState.appeals.findIndex(a => a.id === editId);
-                if (idx !== -1) {
-                    appState.appeals[idx] = { ...appState.appeals[idx], name, cfu, date, time, room, booked };
-                }
-                showToast('Appello aggiornato!');
-            } else {
-                appState.appeals.push({
-                    id: 'app_' + Date.now(),
-                    name,
-                    cfu,
-                    date,
-                    time,
-                    room,
-                    booked
+                // Evidenzia preset CFU
+                const customCfu = document.getElementById('custom-cfu-input');
+                let matchedCfu = false;
+                document.querySelectorAll('.cfu-btn').forEach(btn => {
+                    const isMatch = Number(btn.dataset.cfu) === Number(state.targetCfu);
+                    btn.classList.toggle('active', isMatch);
+                    if (isMatch) matchedCfu = true;
                 });
-                showToast('Appello aggiunto!');
+                customCfu.value = matchedCfu ? '' : state.targetCfu;
+
+                runSimulator(stats);
             }
 
-            saveState();
-            closeAllModals();
-            renderAll();
-        }
+            function runSimulator(statsOpt) {
+                const stats = statsOpt || calcStats();
+                const simCfu = parseInt(document.getElementById('sim-cfu').value, 10) || 6;
+                const rawVal = parseInt(document.getElementById('sim-grade-slider').value, 10) || 27;
+                const gradeStr = rawVal === 31 ? '30L' : String(rawVal);
+                const numGrade = rawVal === 31 ? (Number(state.laudeValue) || 30) : rawVal;
 
-        function toggleAppealBooked(appealId) {
-            const app = appState.appeals.find(a => a.id === appealId);
-            if (app) {
-                app.booked = !app.booked;
+                document.getElementById('sim-grade-label').textContent = gradeStr;
+                document.getElementById('sim-grade-dot').style.background = getGradeColor(gradeStr);
+
+                const newW30 = (stats.weightedSum + numGrade * simCfu) / (stats.gradedCfu + simCfu);
+                const newW110 = (newW30 * 110) / 30;
+
+                document.getElementById('sim-new-30').textContent = newW30.toFixed(2);
+                document.getElementById('sim-new-110').textContent = newW110.toFixed(2);
+
+                const d30El = document.getElementById('sim-delta-30');
+                const d110El = document.getElementById('sim-delta-110');
+
+                if (stats.w30 !== null) {
+                    const d30 = newW30 - stats.w30;
+                    const d110 = newW110 - stats.w110;
+                    d30El.textContent = `${d30 >= 0 ? '+' : ''}${d30.toFixed(2)}`;
+                    d30El.className = d30 >= 0 ? 'delta-pos' : 'delta-neg';
+                    d110El.textContent = `${d110 >= 0 ? '+' : ''}${d110.toFixed(2)}`;
+                    d110El.className = d110 >= 0 ? 'delta-pos' : 'delta-neg';
+                } else {
+                    d30El.textContent = 'Nuova media';
+                    d30El.className = 'delta-pos';
+                    d110El.textContent = 'Nuova base';
+                    d110El.className = 'delta-pos';
+                }
+            }
+
+            function updateNavDot() {
+                const hasFuture = state.appeals.some(a => getCountdownInfo(a.date).days >= 0);
+                document.getElementById('appeals-nav-dot').classList.toggle('visible', hasFuture);
+            }
+
+            // 7. AZIONI CRUD & DATI DEMO
+            function openExamModal(exam = null, fromAppeal = null) {
+                document.getElementById('modal-exam-title').textContent = exam
+                    ? 'Modifica Esame'
+                    : (fromAppeal ? 'Registra Esito Appello' : 'Aggiungi Esame');
+                document.getElementById('exam-id').value = exam ? exam.id : '';
+                document.getElementById('exam-from-appeal-id').value = fromAppeal ? fromAppeal.id : '';
+                document.getElementById('exam-name').value = exam ? exam.name : (fromAppeal ? fromAppeal.name : '');
+                document.getElementById('exam-cfu').value = exam ? exam.cfu : (fromAppeal ? fromAppeal.cfu : 6);
+                document.getElementById('exam-date').value = exam ? exam.date : (fromAppeal ? fromAppeal.date : todayISO());
+                document.getElementById('exam-grade').value = exam ? exam.grade : '28';
+                openModal('modal-exam');
+            }
+
+            function openAppealModal(appeal = null) {
+                document.getElementById('modal-appeal-title').textContent = appeal ? 'Modifica Appello' : 'Nuovo Appello';
+                document.getElementById('appeal-id').value = appeal ? appeal.id : '';
+                document.getElementById('appeal-name').value = appeal ? appeal.name : '';
+                document.getElementById('appeal-cfu').value = appeal ? appeal.cfu : 6;
+                document.getElementById('appeal-time').value = appeal ? (appeal.time || '') : '';
+                document.getElementById('appeal-room').value = appeal ? (appeal.room || '') : '';
+                document.getElementById('appeal-booked').checked = appeal ? !!appeal.booked : false;
+
+                if (appeal) {
+                    document.getElementById('appeal-date').value = appeal.date;
+                } else {
+                    const d = new Date();
+                    d.setDate(d.getDate() + 14);
+                    document.getElementById('appeal-date').value = d.toISOString().split('T')[0];
+                }
+                openModal('modal-appeal');
+            }
+
+            function loadDemoData() {
+                const offsetDate = (days) => {
+                    const d = new Date();
+                    d.setDate(d.getDate() + days);
+                    return d.toISOString().split('T')[0];
+                };
+                state.exams = [
+                    { id: 'ex1', name: 'Analisi Numerica', cfu: 8, grade: '25', date: offsetDate(-120) },
+                    { id: 'ex2', name: 'Ottimizzazione Combinatoria', cfu: 10, grade: '28', date: offsetDate(-80) },
+                    { id: 'ex3', name: 'Modelli Stocastici', cfu: 8, grade: '30L', date: offsetDate(-35) },
+                    { id: 'ex4', name: 'Idoneità Lingua Inglese C1', cfu: 3, grade: 'IDONEO', date: offsetDate(-15) }
+                ];
+                state.appeals = [
+                    { id: 'ap1', name: 'Metodi per PDE', cfu: 8, date: offsetDate(10), time: '09:30', room: 'Aula 5', booked: true },
+                    { id: 'ap2', name: 'Machine Learning', cfu: 6, date: offsetDate(24), time: '14:00', room: 'Aula Magna', booked: false }
+                ];
                 saveState();
                 renderAll();
+                showToast('Dati di esempio caricati');
             }
-        }
 
-        function deleteAppeal(appealId) {
-            appState.appeals = appState.appeals.filter(a => a.id !== appealId);
-            saveState();
-            renderAll();
-            showToast('Appello eliminato');
-        }
-
-        function promoteAppealToExam(appealId) {
-            const app = appState.appeals.find(a => a.id === appealId);
-            if (!app) return;
-
-            document.getElementById('modal-exam-title').textContent = 'Registra Esito Appello';
-            document.getElementById('exam-edit-id').value = '';
-            document.getElementById('exam-from-appeal-id').value = app.id;
-            document.getElementById('exam-name-input').value = app.name;
-            document.getElementById('exam-cfu-input').value = app.cfu;
-            document.getElementById('exam-grade-input').value = '28';
-            document.getElementById('exam-date-input').value = app.date;
-            openModal('modal-exam');
-        }
-
-        // --- GESTIONE MODALI ---
-        function openModal(modalId) {
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-            document.getElementById(modalId).classList.remove('hidden');
-        }
-
-        function closeAllModals() {
-            document.getElementById('modal-backdrop').classList.add('hidden');
-            document.querySelectorAll('[id^="modal-"]').forEach(el => {
-                if (el.id !== 'modal-backdrop') el.classList.add('hidden');
+            // 8. EVENT LISTENERS (Tutti agganciati qui in modo pulito)
+            document.getElementById('btn-theme').addEventListener('click', () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                applyTheme();
+                saveState();
+                renderChart();
             });
-        }
 
-        // --- BACKUP JSON & DATI DEMO ---
-        function exportData() {
-            const dataStr = JSON.stringify(appState, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const dateTag = new Date().toISOString().split('T')[0];
-            a.href = url;
-            a.download = `libretto_universitario_${dateTag}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON scaricato!');
-        }
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
 
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+            document.getElementById('btn-goto-appeals').addEventListener('click', () => switchTab('appeals'));
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (imported && Array.isArray(imported.exams)) {
-                        appState = { ...appState, ...imported, isDemo: false };
-                        saveState();
-                        applyTheme(appState.theme);
-                        renderAll();
-                        showToast('Libretto ripristinato con successo!');
-                    } else {
-                        showToast('File JSON non valido', 'error');
-                    }
-                } catch (err) {
-                    showToast('Errore lettura file', 'error');
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.gradeScale = btn.dataset.scale;
+                    saveState();
+                    renderHome(calcStats());
+                });
+            });
+
+            document.getElementById('thesis-slider').addEventListener('input', (e) => {
+                state.thesisPoints = parseInt(e.target.value, 10) || 0;
+                saveState();
+                renderHome(calcStats());
+            });
+
+            document.getElementById('btn-add-exam').addEventListener('click', () => openExamModal());
+            document.getElementById('btn-sort-exams').addEventListener('click', () => {
+                state.sortDesc = !state.sortDesc;
+                saveState();
+                renderLibretto();
+            });
+
+            document.getElementById('btn-add-appeal').addEventListener('click', () => openAppealModal());
+
+            // Event delegation per liste dinamiche (Libretto)
+            document.getElementById('libretto-list').addEventListener('click', (e) => {
+                const editBtn = e.target.closest('[data-edit-exam]');
+                if (editBtn) {
+                    const ex = state.exams.find(x => x.id === editBtn.dataset.editExam);
+                    if (ex) openExamModal(ex);
+                    return;
                 }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
+                const delBtn = e.target.closest('[data-del-exam]');
+                if (delBtn) {
+                    const id = delBtn.dataset.delExam;
+                    askConfirm('Elimina esame', 'Vuoi rimuovere questo esame dal libretto?', () => {
+                        state.exams = state.exams.filter(x => x.id !== id);
+                        saveState();
+                        renderAll();
+                        showToast('Esame eliminato');
+                    });
+                }
+            });
 
-        function loadDemoData(silent = false) {
-            const today = new Date();
-            const formatOffset = (days) => {
-                const d = new Date(today);
-                d.setDate(today.getDate() + days);
-                return d.toISOString().split('T')[0];
-            };
+            // Event delegation per liste dinamiche (Appelli)
+            document.getElementById('appeals-list').addEventListener('click', (e) => {
+                const editBtn = e.target.closest('[data-edit-appeal]');
+                if (editBtn) {
+                    const ap = state.appeals.find(x => x.id === editBtn.dataset.editAppeal);
+                    if (ap) openAppealModal(ap);
+                    return;
+                }
+                const delBtn = e.target.closest('[data-del-appeal]');
+                if (delBtn) {
+                    const id = delBtn.dataset.delAppeal;
+                    askConfirm('Elimina appello', 'Vuoi rimuovere questo appello?', () => {
+                        state.appeals = state.appeals.filter(x => x.id !== id);
+                        saveState();
+                        renderAll();
+                        showToast('Appello eliminato');
+                    });
+                    return;
+                }
+                const bookBtn = e.target.closest('[data-toggle-booked]');
+                if (bookBtn) {
+                    const ap = state.appeals.find(x => x.id === bookBtn.dataset.toggleBooked);
+                    if (ap) {
+                        ap.booked = !ap.booked;
+                        saveState();
+                        renderAll();
+                    }
+                    return;
+                }
+                const promoteBtn = e.target.closest('[data-promote-appeal]');
+                if (promoteBtn) {
+                    const ap = state.appeals.find(x => x.id === promoteBtn.dataset.promoteAppeal);
+                    if (ap) openExamModal(null, ap);
+                }
+            });
 
-            appState.laudeValue = 30;
-            appState.targetCfu = 120;
-            appState.thesisPoints = 4;
-            appState.isDemo = true;
+            // Salvataggio Form Esame
+            document.getElementById('form-exam').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('exam-id').value;
+                const fromAppealId = document.getElementById('exam-from-appeal-id').value;
+                const name = document.getElementById('exam-name').value.trim();
+                const cfu = parseInt(document.getElementById('exam-cfu').value, 10);
+                const date = document.getElementById('exam-date').value;
+                const grade = document.getElementById('exam-grade').value;
 
-            appState.exams = [
-                { id: 'ex1', name: 'Metodologie Avanzate e Ricerca', cfu: 9, grade: '24', date: formatOffset(-140) },
-                { id: 'ex2', name: 'Analisi dei Sistemi Complessi', cfu: 12, grade: '27', date: formatOffset(-95) },
-                { id: 'ex3', name: 'Progettazione e Modelli Digitali', cfu: 9, grade: '30L', date: formatOffset(-45) },
-                { id: 'ex4', name: 'Laboratorio Lingua Inglese B2', cfu: 6, grade: 'IDONEO', date: formatOffset(-20) },
-                { id: 'ex5', name: 'Strategia e Gestione Progetti', cfu: 6, grade: '22', date: formatOffset(-10) }
-            ];
+                if (!name || isNaN(cfu)) return;
 
-            appState.appeals = [
-                { id: 'ap1', name: 'Data Science & Statistica Applicata', cfu: 9, date: formatOffset(12), time: '09:30', room: 'Aula B2', booked: true },
-                { id: 'ap2', name: 'Diritto ed Etica dell\'Innovazione', cfu: 6, date: formatOffset(28), time: '14:30', room: 'Aula Magna', booked: false }
-            ];
+                if (id) {
+                    const idx = state.exams.findIndex(x => x.id === id);
+                    if (idx !== -1) state.exams[idx] = { id, name, cfu, date, grade };
+                    showToast('Esame aggiornato');
+                } else {
+                    state.exams.push({ id: 'ex_' + Date.now(), name, cfu, date, grade });
+                    if (fromAppealId) {
+                        state.appeals = state.appeals.filter(a => a.id !== fromAppealId);
+                    }
+                    showToast('Esame salvato nel libretto');
+                }
+                saveState();
+                closeModal('modal-exam');
+                renderAll();
+            });
 
-            saveState();
+            // Salvataggio Form Appello
+            document.getElementById('form-appeal').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('appeal-id').value;
+                const name = document.getElementById('appeal-name').value.trim();
+                const date = document.getElementById('appeal-date').value;
+                const cfu = parseInt(document.getElementById('appeal-cfu').value, 10);
+                const time = document.getElementById('appeal-time').value;
+                const room = document.getElementById('appeal-room').value.trim();
+                const booked = document.getElementById('appeal-booked').checked;
+
+                if (!name || !date || isNaN(cfu)) return;
+
+                if (id) {
+                    const idx = state.appeals.findIndex(x => x.id === id);
+                    if (idx !== -1) state.appeals[idx] = { id, name, date, cfu, time, room, booked };
+                    showToast('Appello aggiornato');
+                } else {
+                    state.appeals.push({ id: 'ap_' + Date.now(), name, date, cfu, time, room, booked });
+                    showToast('Appello aggiunto');
+                }
+                saveState();
+                closeModal('modal-appeal');
+                renderAll();
+            });
+
+            // Chiusura Modali (pulsanti e clic sullo sfondo)
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) closeModal(overlay.id);
+                });
+            });
+
+            document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+                closeModal('modal-confirm');
+                if (typeof pendingConfirmAction === 'function') {
+                    const fn = pendingConfirmAction;
+                    pendingConfirmAction = null;
+                    fn();
+                }
+            });
+
+            // Simulatore & Impostazioni
+            document.getElementById('sim-cfu').addEventListener('change', () => runSimulator());
+            document.getElementById('sim-grade-slider').addEventListener('input', () => runSimulator());
+
+            document.querySelectorAll('.laude-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.laudeValue = Number(btn.dataset.laude);
+                    saveState();
+                    renderAll();
+                    showToast(`30 e Lode impostato a ${state.laudeValue}`);
+                });
+            });
+
+            document.getElementById('custom-laude-input').addEventListener('change', (e) => {
+                const v = parseFloat(e.target.value);
+                if (!isNaN(v) && v >= 30 && v <= 35) {
+                    state.laudeValue = v;
+                    saveState();
+                    renderAll();
+                    showToast(`30 e Lode impostato a ${v}`);
+                }
+            });
+
+            document.querySelectorAll('.cfu-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.targetCfu = parseInt(btn.dataset.cfu, 10);
+                    saveState();
+                    renderAll();
+                    showToast(`Obiettivo impostato a ${state.targetCfu} CFU`);
+                });
+            });
+
+            document.getElementById('custom-cfu-input').addEventListener('change', (e) => {
+                const v = parseInt(e.target.value, 10);
+                if (!isNaN(v) && v >= 10 && v <= 500) {
+                    state.targetCfu = v;
+                    saveState();
+                    renderAll();
+                    showToast(`Obiettivo impostato a ${v} CFU`);
+                }
+            });
+
+            // Backup & Demo & Reset
+            document.getElementById('btn-load-demo-home').addEventListener('click', loadDemoData);
+            document.getElementById('btn-load-demo-opt').addEventListener('click', loadDemoData);
+
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `libretto_universitario_${todayISO()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Backup JSON scaricato');
+            });
+
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const imported = JSON.parse(ev.target.result);
+                        if (imported && Array.isArray(imported.exams)) {
+                            state = {
+                                ...state,
+                                ...imported,
+                                exams: imported.exams,
+                                appeals: Array.isArray(imported.appeals) ? imported.appeals : []
+                            };
+                            saveState();
+                            applyTheme();
+                            renderAll();
+                            showToast('Backup importato con successo');
+                        } else {
+                            showToast('File JSON non valido');
+                        }
+                    } catch (err) {
+                        showToast('Errore nella lettura del file');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            document.getElementById('btn-reset-all').addEventListener('click', () => {
+                askConfirm('Svuota tutti i dati', 'Verranno eliminati tutti gli esami e gli appelli salvati. Continuare?', () => {
+                    state.exams = [];
+                    state.appeals = [];
+                    state.thesisPoints = 0;
+                    saveState();
+                    renderAll();
+                    showToast('Tutti i dati sono stati svuotati');
+                });
+            });
+
+            // 9. AVVIO
+            loadState();
+            applyTheme();
             renderAll();
-            if (!silent) showToast('Dati di esempio caricati!');
-        }
-
-        function resetAllData() {
-            appState.exams = [];
-            appState.appeals = [];
-            appState.thesisPoints = 0;
-            appState.isDemo = false;
-            saveState();
-            closeAllModals();
-            renderAll();
-            showToast('Libretto azzerato, pronto per i tuoi voti!');
-        }
-
-        // --- UTILITY ---
-        function formatDateItalian(dateStr, includeYear = false) {
-            if (!dateStr) return '';
-            const [y, m, d] = dateStr.split('-');
-            const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
-            return includeYear 
-                ? `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}` 
-                : `${parseInt(d)} ${months[parseInt(m) - 1]}`;
-        }
-
-        function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        let toastTimeout;
-        function showToast(msg, type = 'success') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            const message = document.getElementById('toast-message');
-
-            message.textContent = msg;
-            icon.className = type === 'error' 
-                ? 'fa-solid fa-circle-exclamation text-rose-400' 
-                : 'fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600';
-
-            toast.classList.remove('opacity-0', '-translate-y-2');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-            }, 2600);
-        }
+        });
     </script>
 </body>
 </html>
